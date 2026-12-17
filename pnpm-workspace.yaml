@@ -34,7 +34,9 @@ overrides:
   # 游离子树的事件处理器仍然存活，可导致 DOM XSS (GHSA-p98j-92pf-mc4p)
   # 受影响范围 >=3.4.13 <=3.4.15，3.4.16 起修复；mermaid 自身依赖 ^3.3.3，无需连带升级
   # 2026-10 新 advisory（SAFE_FOR_TEMPLATES bypass / IN_PLACE 钩子）将修补线推至 3.4.17，升一档补丁
-  dompurify@3: ^3.4.17
+  # 2026-12 新 advisory（GHSA-hrxw-jjj6-2g2j / GHSA-qm7q-q8h9-jg8q）将修补线推至 3.5.0，
+  # 3.5.1 为当前可用补丁版
+  dompurify@3: ^3.5.1
   esbuild: '>=0.28.1'
   # 安全修复：fast-uri authority 注入 (GHSA-qw65-cvwx-89v3) + 未闭合括号主机混淆 (GHSA-58mr-gqgx-xq4g)
   # ajv 依赖 fast-uri ^3.0.1；2026-10 四条新通告（scheme 伪造 / 相对引用路径等价 / 主机混淆 /
@@ -53,6 +55,10 @@ overrides:
   # 精确钉 0.18.10 的原因：0.18.11 被上游标记 deprecated（"误发且含破坏性变更，请用 0.19.0"），
   # 而 0.19 起把「缺失字形度量」并入 strict 语义；先停在 0.18 线最后一版未被弃用的版本。
   katex: 0.18.10
+  # 安全修复：css-what 选择器解析三则 advisory（GHSA-4x64-245j-54h4 /
+  # GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff）统一在 8.1.0 修复；影响 astro 链的
+  # svgo > css-select > css-what 与 node-html-parser > css-select > css-what（6.2.2）
+  css-what: ^8.1.0
   mermaid@10: ^10.9.8
   # 安全修复：minimatch globparts 放大导致二次复杂度 DoS (GHSA-g3hv-75wg-m249)
   # eslint@10 → @eslint/config-array 依赖 minimatch ^10.2.4，而 10.x 无修补版（修补线直接跳到 11.0.1）；
@@ -60,6 +66,8 @@ overrides:
   # 全链路均为 dev 依赖（构建期/本地 lint），站点运行期不可达
   minimatch: ^11.0.1
   nanoid@3: ^3.3.17
+  # 安全修复：node-semver ReDoS (GHSA-rfgr-cjwv-66j6)，受影响 >=7.0.0 <7.8.6
+  semver: ^7.8.6
   # 安全修复：sharp 整数溢出 (GHSA-rgj7-g3m4-5g8c)
   # astro-compress 依赖 sharp ^0.35，0.35.4 为同 minor 补丁
   # 安全修复：sharp 的 librsvg 依赖漏洞 (CVE-2026-96889 / GHSA-wq5f-xc86-pv6w)
@@ -69,6 +77,8 @@ overrides:
   # 受影响 <=1.8.0；npm 上无 1.8.1，修复随 1.9.0 发布（同 major minor）
   # 由 astro > @astrojs/internal-helpers 引入
   smol-toml: '>=1.8.1'
+  # 安全修复：Terser sourcemap sourcesContent 泄露 (GHSA-6jpm-p5cq-9q44)，受影响 <5.51.3
+  terser: ^5.51.4
   # 安全修复：source-map-js 索引 section offset 触发事件循环 DoS (GHSA-68fv-2mgg-jv7q)
   # 受影响 >=1.0.0 <1.2.2，1.2.2 为同 minor 补丁
   # 由 vue > @vueuse/core > @waline/client 引入（dev 侧另经 @antfu/eslint-config）
@@ -82,6 +92,9 @@ overrides:
   undici@7: ^7.29.1
   # 2026-10 新 advisory：undici 8.x 未处理异常导致 DoS (GHSA 多则，<8.12.2)，astro 链经 unifont 引入 8.11.2
   undici@8: ^8.12.2
+  # 安全修复：Vite dev server RCE (GHSA-p4f5-76q4-ffq7)，受影响 >=8.3.0 <8.3.7
+  # astro 链上所有 vite 均为 8.x；8.4.4 已过 24h 最小发布年龄
+  vite@8: ^8.4.4
   # 2026-10 新 advisory：zod 校验超大约束集合时内存耗尽 (GHSA-mrhx-c7xc-m3w5，<4.6.6)
   # @astrojs/sitemap 仍引入 zod 4.6.1，astro 链其他处已解析到 4.6.6+，统一定级收口
   zod: ^4.6.6
