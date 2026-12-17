@@ -22,6 +22,9 @@ onlyTrustedDependencies:
   - semver
 
 overrides:
+  # 安全修复：cross-spawn Windows 命令注入三则（GHSA-ghv9-86vm-4v8m / GHSA-w3gc-668g-rf8f /
+  # GHSA-m6qr-m48x-3xhh），7.1.1 起修复；开发/构建期依赖
+  cross-spawn: ^7.1.1
   brace-expansion@2: ^2.1.4
   # 安全修复：brace-expansion 的 `{a},b}` 重写导致二次复杂度 CPU DoS (GHSA-q2hr-2g5m-vwhr)
   # 受影响 >=4.0.0 <5.0.12，5.0.12 为同 major 补丁
@@ -64,7 +67,9 @@ overrides:
   # eslint@10 → @eslint/config-array 依赖 minimatch ^10.2.4，而 10.x 无修补版（修补线直接跳到 11.0.1）；
   # @typescript-eslint/typescript-estree 同样依赖。11.x 保留 Minimatch 类与全部选项，
   # 全链路均为 dev 依赖（构建期/本地 lint），站点运行期不可达
-  minimatch: ^11.0.1
+  # 2026-12 新 advisory：GHSA-cf2h-pxjq-68xw（mergeRows 二次复杂度，<=11.0.6）与
+  # GHSA-c859-jr93-m5j4（escape 输出不一致，<=11.0.7）→ 统一 11.0.13
+  minimatch: ^11.0.13
   nanoid@3: ^3.3.17
   # 安全修复：node-semver ReDoS (GHSA-rfgr-cjwv-66j6)，受影响 >=7.0.0 <7.8.6
   semver: ^7.8.6
