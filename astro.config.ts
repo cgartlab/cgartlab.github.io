@@ -9,7 +9,6 @@ import sitemap from '@astrojs/sitemap'
 import Compress from 'astro-compress'
 import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
-import rehypeMermaid from 'rehype-mermaid'
 
 import rehypeSlug from 'rehype-slug'
 import remarkDirective from 'remark-directive'
@@ -24,6 +23,7 @@ import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs'
 import { rehypeGlossary } from './src/plugins/rehype-glossary.ts'
 import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
+import { rehypeMermaidBlock } from './src/plugins/rehype-mermaid-block.mjs'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
 import { remarkGlossary } from './src/plugins/remark-glossary.ts'
 import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.mjs'
@@ -241,7 +241,7 @@ export default defineConfig({
       ],
       rehypePlugins: [
         rehypeKatex,
-        [rehypeMermaid, { strategy: 'pre-mermaid' }],
+        rehypeMermaidBlock,
         rehypeSlug,
         rehypeHeadingAnchor,
         rehypeImageProcessor,
