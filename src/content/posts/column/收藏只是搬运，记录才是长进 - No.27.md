@@ -3,7 +3,8 @@ title: 收藏只是搬运，记录才是长进 - No.27
 published: 2026-12-21
 description: 收藏只是搬运，记录才是长进。收藏的东西不跟你走，写下来的判断才跟你走。从怎么换问题、怎么拆、怎么验证能不能换钱，讲到知识管理到底是什么、有哪四个特征。
 updated: 2026-12-21
-tags: []
+tags:
+    - 专栏
 draft: false
 pin: 0
 toc: true
