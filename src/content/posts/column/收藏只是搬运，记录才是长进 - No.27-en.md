@@ -206,7 +206,7 @@ Put on paper, it comes down to four features:
 
 ### Gave a Lecture Back at My Alma Mater
 
-![The lecture at Yunnan Arts University](../_images/收藏只是搬运，记录才是长进 - No.27-1797836695074.webp)
+![The lecture at Yunnan Arts University](../_images/收藏只是搬运，记录才是长进%20-%20No.27-1797836695074.webp)
 
 It meant a lot to me. I never imagined I'd set foot back on a university campus, let alone stand at a podium. This piece was assembled from the raw material of that lecture.
 
