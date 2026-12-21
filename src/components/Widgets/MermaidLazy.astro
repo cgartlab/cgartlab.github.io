@@ -1,41 +1,57 @@
 <script>
-// Lazy load Mermaid: only render when mermaid code blocks enter the viewport
-function setupMermaidLazy() {
-  const mermaidBlocks = document.querySelectorAll<HTMLElement>('pre.mermaid')
-  if (mermaidBlocks.length === 0)
-    return
+  // Lazy load Pele (Obsidian 1.15 同款图表渲染库):
+  // only render when mermaid blocks enter the viewport.
+  // 主题切换由 --pele-* CSS 变量实时生效（见 extension.css），无需重渲染。
+  function setupMermaidLazy() {
+    const mermaidBlocks = document.querySelectorAll<HTMLElement>('pre.mermaid')
+    if (mermaidBlocks.length === 0)
+      return
 
-  const observer = new IntersectionObserver(
-    async (entries: IntersectionObserverEntry[]) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting)
-          continue
-        const target = entry.target as HTMLElement
-        observer.unobserve(target)
-
-        try {
-          const mermaid = await import('mermaid')
-          mermaid.default.initialize({
-            startOnLoad: false,
-            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
-          })
-          await mermaid.default.run({ nodes: [target] })
-          target.dataset.mermaidLoaded = 'true'
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting)
+            continue
+          const target = entry.target as HTMLElement
+          observer.unobserve(target)
+          mountPele(target)
         }
-        catch (error) {
-          console.error('[MermaidLazy] Failed to render:', error)
-        }
-      }
-    },
-    { rootMargin: '200px' },
-  )
+      },
+      { rootMargin: '200px' },
+    )
 
-  mermaidBlocks.forEach((block) => {
-    if (!block.dataset.mermaidLoaded) {
-      observer.observe(block)
+    mermaidBlocks.forEach((block) => {
+      if (!block.dataset.peleMounted && !block.dataset.pelePending)
+        observer.observe(block)
+    })
+  }
+
+  async function mountPele(target: HTMLElement) {
+    // 同步去重：模块直调与 astro:page-load 可能各建一个 observer，
+    // 同一块被触发两次。第二次若在 mount 前再读 textContent，
+    // 读到的已是第一次渲染出的 SVG 文字残渣，Pele 会报
+    // "No diagram type detected"。旧 mermaid 靠内部 data-processed
+    // 侥幸躲过，Pele 的 mount() 没有这个防护，必须自己挡。
+    if (target.dataset.peleMounted || target.dataset.pelePending)
+      return
+    target.dataset.pelePending = 'true'
+
+    // 必须在 await 之前捕获源码文本
+    const source = target.textContent ?? ''
+
+    try {
+      const { mount } = await import('pele')
+      mount(target, source)
+      target.dataset.peleMounted = 'true'
     }
-  })
-}
+    catch (error) {
+      delete target.dataset.pelePending
+      console.error('[MermaidLazy] Pele failed to render:', error)
+    }
+  }
 
-document.addEventListener('astro:page-load', setupMermaidLazy)
+  // astro:page-load 可能在脚本执行前就已触发（LESSONS.md）：
+  // 注册监听之外直接 boot 一次，幂等由 data-pele-* 标记保证
+  setupMermaidLazy()
+  document.addEventListener('astro:page-load', setupMermaidLazy)
 </script>

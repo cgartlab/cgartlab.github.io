@@ -368,7 +368,38 @@ lite-youtube > .lty-playbtn {
 	width: 100%;
 }
 
-/* Mermaid */
+/* Mermaid (Pele — Obsidian 1.15 同款渲染库)
+ * 主题映射：亮暗由 unocss-preset-theme 的 token 自动覆盖，
+ * 切换主题时 CSS 变量实时生效，图表无需重渲染。
+ * 字体不设 --pele-font，让 mount() 继承容器（正文）字体并据此测量。
+ */
+.pele {
+	--pele-bg: oklch(var(--un-preset-theme-colors-background));
+	--pele-fg: oklch(var(--un-preset-theme-colors-primary));
+	/* 物理对比语义色：画在源码指定 fill 上的文字不随主题翻转
+	 * （取自 config.ts 亮色 primary / background 的字面值） */
+	--pele-fg-on-light: oklch(25% 0.005 298);
+	--pele-fg-on-dark: oklch(98% 0.012 85);
+	--pele-muted: oklch(var(--un-preset-theme-colors-secondary));
+	--pele-line: oklch(var(--un-preset-theme-colors-primary));
+	--pele-surface: color-mix(
+		in srgb,
+		oklch(var(--un-preset-theme-colors-primary)) 7%,
+		transparent
+	);
+	--pele-surface-alt: color-mix(
+		in srgb,
+		oklch(var(--un-preset-theme-colors-primary)) 12%,
+		transparent
+	);
+	--pele-border: color-mix(
+		in srgb,
+		oklch(var(--un-preset-theme-colors-primary)) 35%,
+		transparent
+	);
+	--pele-accent: oklch(var(--un-preset-theme-colors-highlight));
+	--pele-radius: 0.25rem;
+}
 .mermaid {
 	margin-top: 1.5rem;
 	margin-bottom: 1.5rem;
@@ -403,10 +434,6 @@ html.dark pre.mermaid {
 		oklch(var(--un-preset-theme-colors-secondary)) 10%,
 		transparent
 	);
-}
-/* Hide the fallback code text inside pre.mermaid after render */
-pre.mermaid[data-mermaid-loaded] > code {
-	display: none;
 }
 
 /* KaTeX Overflow Fix */
