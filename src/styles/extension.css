@@ -371,9 +371,11 @@ lite-youtube > .lty-playbtn {
 /* Mermaid (Pele — Obsidian 1.15 同款渲染库)
  * 主题映射：亮暗由 unocss-preset-theme 的 token 自动覆盖，
  * 切换主题时 CSS 变量实时生效，图表无需重渲染。
- * 字体不设 --pele-font，让 mount() 继承容器（正文）字体并据此测量。
+ * 字体显式钉到正文字体：容器是 <pre>，不设 --pele-font 时 mount() 会继承
+ * 等宽字体并据此测量；<pre> 自身仍保持等宽，供无 JS 时退化显示源码。
  */
 .pele {
+	--pele-font: var(--un-preset-theme-font-family-sans);
 	--pele-bg: oklch(var(--un-preset-theme-colors-background));
 	--pele-fg: oklch(var(--un-preset-theme-colors-primary));
 	/* 物理对比语义色：画在源码指定 fill 上的文字不随主题翻转
