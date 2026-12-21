@@ -31,10 +31,15 @@ export function rehypeMermaidBlock() {
 				.map((child) => (child.type === "text" ? child.value : ""))
 				.join("");
 
+			// 两个类名各有用途：
+			//   mermaid — Pele 官方 `pre.mermaid` 选择器 + 站点的 .mermaid / pre.mermaid 样式
+			//   pele    — 命中 src/styles/extension.css 的 `.pele { --pele-* }` 主题映射，
+			//             Pele 的 mount() 不会自己加这个类，必须由插件下发，否则整套
+			//             --pele-bg/fg/line/accent 都是死代码
 			parent.children[index] = {
 				type: "element",
 				tagName: "pre",
-				properties: { className: ["mermaid"] },
+				properties: { className: ["mermaid", "pele"] },
 				children: [{ type: "text", value: source }],
 			};
 
