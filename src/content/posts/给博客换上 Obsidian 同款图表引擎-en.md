@@ -13,7 +13,7 @@ abbrlink: obsidian-pele-diagrams
 
 > **AI Disclosure:** The written content and diagram design in this article are original by the author. For the code migration, DeepSeek Harness handled the specific implementation; the author provided requirements, verification criteria, and final review.
 
-![Cover: thumbnails of twelve common diagram types in three rows of cards, with a state-diagram rail on the far right](./_images/给博客换上%20Obsidian%20同款图表引擎-1797756526842.png)
+![Cover: thumbnails of common diagram types in three rows of cards, with a state-diagram rail on the far right](./_images/给博客换上%20Obsidian%20同款图表引擎-1797756526842.png)
 
 ## What Changed in This Update
 
