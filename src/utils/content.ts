@@ -326,6 +326,21 @@ export function getPostsByTags(tags: string[], lang?: Language) {
 }
 
 /**
+ * 同一概念在不同语言里的标签名（如 专栏 ↔ Journal）。
+ * 标签页的语言切换、语言支持判断都靠它对齐。
+ */
+const equivalentTagMap: Record<string, string[]> = {
+	作品: ["作品", "Works"],
+	Works: ["作品", "Works"],
+	作品集: ["作品集", "Portfolio"],
+	Portfolio: ["作品集", "Portfolio"],
+	数字绘画: ["数字绘画", "Digital Painting"],
+	"Digital Painting": ["数字绘画", "Digital Painting"],
+	专栏: ["专栏", "Journal"],
+	Journal: ["专栏", "Journal"],
+};
+
+/**
  * 检查哪些语言支持特定标签
  *
  * @param tag 需要检查语言支持的标签名称
@@ -335,17 +350,6 @@ async function _getTagSupportedLangs(tag: string): Promise<Language[]> {
 	const posts = await getCollection("posts", ({ data }) => !data.draft);
 	const { allLocales } = await import("@/config");
 
-	// 对于作品页面，检查所有等效标签
-	const equivalentTagMap: Record<string, string[]> = {
-		作品: ["作品", "Works"],
-		Works: ["作品", "Works"],
-		作品集: ["作品集", "Portfolio"],
-		Portfolio: ["作品集", "Portfolio"],
-		数字绘画: ["数字绘画", "Digital Painting"],
-		"Digital Painting": ["数字绘画", "Digital Painting"],
-		专栏: ["专栏", "Journal"],
-		Journal: ["专栏", "Journal"],
-	};
 	const equivalentTags = equivalentTagMap[tag] || [tag];
 
 	return allLocales.filter((locale) =>
@@ -360,6 +364,22 @@ async function _getTagSupportedLangs(tag: string): Promise<Language[]> {
 }
 
 export const getTagSupportedLangs = memoize(_getTagSupportedLangs);
+
+/**
+ * 找到标签在目标语言里实际使用的名字（如 专栏 在英文版叫 Journal）。
+ *
+ * @param tag 当前语言的标签名
+ * @param lang 目标语言
+ * @returns 目标语言下确有文章使用的标签名；不存在时返回 null
+ */
+export async function getEquivalentTag(tag: string, lang: Language): Promise<string | null> {
+	const candidates = equivalentTagMap[tag] ?? [tag];
+	for (const candidate of candidates) {
+		if ((await getPostsByTag(candidate, lang)).length > 0)
+			return candidate;
+	}
+	return null;
+}
 
 /**
  * 获取所有文章的总字数
