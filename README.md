@@ -57,7 +57,7 @@ public/              # 静态资源，直接映射站点根
 - OG 图片：`astro-og-canvas` + `canvaskit-wasm` 构建期生成，过滤草稿
 - SEO：per-page 标题与描述、`tag-meta.json` 标签页定制、hreflang 双语互指
 - `llms.txt`：面向 LLM 的站点索引，构建期生成
-- 数学公式（KaTeX）、Mermaid 图表（构建期预渲染 + 延迟加载）
+- 数学公式（KaTeX）、Mermaid 图表（Pele 客户端渲染 + 延迟加载，与 Obsidian 1.15 同款）
 - LQIP 低质量图片占位符（构建期生成）
 - 打字音效（可选）、图片点击缩放（iOS Safari 滚动锁定兼容）、代码块复制按钮
 - TOC 目录：IntersectionObserver 高亮 + 桌面端可滚动
