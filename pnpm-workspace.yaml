@@ -33,13 +33,6 @@ overrides:
   # 安全修复：deepmerge-ts 递归对象图栈溢出 DoS (CVE-2026-40345 / GHSA-ggr8-5vv4-36mx)
   # astro-compress 仅用 deepmergeCustom({mergeArrays:false})，v8 保留该 API
   deepmerge-ts: ^8.0.1
-  # 安全修复：DOMPurify IN_PLACE 模式下 afterSanitize 钩子移除节点后，
-  # 游离子树的事件处理器仍然存活，可导致 DOM XSS (GHSA-p98j-92pf-mc4p)
-  # 受影响范围 >=3.4.13 <=3.4.15，3.4.16 起修复；mermaid 自身依赖 ^3.3.3，无需连带升级
-  # 2026-10 新 advisory（SAFE_FOR_TEMPLATES bypass / IN_PLACE 钩子）将修补线推至 3.4.17，升一档补丁
-  # 2026-12 新 advisory（GHSA-hrxw-jjj6-2g2j / GHSA-qm7q-q8h9-jg8q）将修补线推至 3.5.0，
-  # 3.5.1 为当前可用补丁版
-  dompurify@3: ^3.5.1
   esbuild: '>=0.28.1'
   # 安全修复：fast-uri authority 注入 (GHSA-qw65-cvwx-89v3) + 未闭合括号主机混淆 (GHSA-58mr-gqgx-xq4g)
   # ajv 依赖 fast-uri ^3.0.1；2026-10 四条新通告（scheme 伪造 / 相对引用路径等价 / 主机混淆 /
@@ -68,7 +61,6 @@ overrides:
   # GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff）统一在 8.1.0 修复；影响 astro 链的
   # svgo > css-select > css-what 与 node-html-parser > css-select > css-what（6.2.2）
   css-what: ^8.1.0
-  mermaid@10: ^10.9.8
   # 安全修复：minimatch globparts 放大导致二次复杂度 DoS (GHSA-g3hv-75wg-m249)
   # eslint@10 → @eslint/config-array 依赖 minimatch ^10.2.4，而 10.x 无修补版（修补线直接跳到 11.0.1）；
   # @typescript-eslint/typescript-estree 同样依赖。11.x 保留 Minimatch 类与全部选项，

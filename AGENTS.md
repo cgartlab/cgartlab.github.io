@@ -57,7 +57,7 @@ cgartlab.github.io/
 | 目录 | 职责 | 改动影响 |
 |------|------|---------|
 | `src/content/` | 内容唯一来源（文章/专栏/作品/图） | 写作目标，构建时采集 |
-| `src/plugins/` | Markdown 管线插件（管线共 6 remark + 8 rehype，其中本地 9 个：4 remark + 5 rehype，其余为 npm 包） | **顺序敏感**，插入须确认依赖 |
+| `src/plugins/` | Markdown 管线插件（管线共 6 remark + 8 rehype，其中本地 10 个：4 remark + 6 rehype，其余为 npm 包） | **顺序敏感**，插入须确认依赖 |
 | `src/styles/` | 纯 CSS 层，不经 UnoCSS transform | 必须用 CSS 变量引用颜色 |
 | `src/lib/` + `src/worker.mjs` | 服务端逻辑（RSS→TG 推送、缓存头、安全头）+ 首页装置的构建期 SVG 生成器（`home/`）与 vendored anatomy kit（`anatomy/`） | 改动需 `wrangler` 部署验证；装置改动见「首页装置」 |
 | `src/components/Home/` | 首页舞台：`HomeStage.astro`（构建期拼 SVG）+ `stage.client.ts`（装配/拆解/轮换/放大/打字）+ `copy.client.ts` | 运行时只动类名与 CSS 变量，几何在构建期定死 |
@@ -114,7 +114,7 @@ pnpm update-gh-contributions  # 更新贡献热力图数据 → src/data/github-
 - **View Transitions 监听器** — 全局 `addEventListener` 必须配套 `astro:page-load`/`astro:before-swap`，`matchMedia` 需提取为模块级常量引用
 - **iOS 滚动锁定** — 使用 `.scroll-lock` class（`overflow:hidden + position:fixed + width:100%`），开启前保存 `scrollY`，关闭后恢复
 - **Shiki 双主题** — `shikiConfig.themes` 设 `light: 'github-light'` / `dark: 'github-dark'`，`.dark` 下代码高亮自动切换，无需额外 JS
-- **Mermaid 排除 Shiki** — `syntaxHighlight.excludeLangs: ['mermaid']` 确保 Mermaid 代码块不被 Shiki 处理，交由 `rehype-mermaid` 构建时渲染
+- **Mermaid 排除 Shiki** — `syntaxHighlight.excludeLangs: ['mermaid']` 确保 Mermaid 代码块不被 Shiki 处理（要交给 Pele 读原文），由本地 `rehypeMermaidBlock` 改写成 `<pre class="mermaid">`
 - **remark/rehype 顺序敏感** — 6 个 Remark + 8 个 Rehype 插件，后者依赖上游 ID 生成，插入新插件必须确认顺序
 - **`color-mix()` 色彩空间差异** — 项目混用 `color-mix(in srgb, ...)` 和 `color-mix(in oklch, ...)`，不同浏览器渲染有细微色差
 - **Giscus 主题 CSS 加载链路** — 主题 CSS 托管在本地 `public/giscus/`，通过绝对路径 `https://cgartlab.com/giscus/theme-*.css` 加载。必须用绝对路径，因为 Giscus iframe 的 origin 是 `giscus.app`，相对路径会解析为 `https://giscus.app/giscus/theme-*.css` → 404。改完重新部署即可生效，无需动上游仓库
@@ -148,7 +148,7 @@ pnpm update-gh-contributions  # 更新贡献热力图数据 → src/data/github-
 | OG 图片 | `astro-og-canvas` + `canvaskit-wasm` 构建时生成，过滤草稿 |
 | Wrangler | `wrangler.jsonc` | Workers + Static Assets (dist 目录)，含无尾斜杠 301 重定向 |
 | TOC 高亮 | `Widgets/TOC.astro` | IntersectionObserver 驱动 `.toc-active` class，按 DOM 顺序排序 |
-| Mermaid 图表 | `Widgets/MermaidLazy.astro` | `rehype-mermaid` 构建时预渲染 + IntersectionObserver 延迟加载 |
+| Mermaid 图表 | `Widgets/MermaidLazy.astro` + `src/plugins/rehype-mermaid-block.mjs` | 构建期只做块改写（剥 `<code>` 包裹，留 `<pre class="mermaid">` 纯文本），渲染由浏览器端 **Pele**（Obsidian 1.15 同款）完成，IntersectionObserver 延迟挂载；主题切换靠 `--pele-*` CSS 变量实时生效，不重渲染 |
 | 隐私同意 | `ConsentBanner.astro` | 三级 Cookie 同意（拒绝/仅功能/全部接受），聚焦陷阱，滚动锁定联动 |
 | reduceMotion | `themeConfig.global.reduceMotion` | 启用后在 `<html>` 添加 `.reduce-motion` 类，禁用入场动画，启用 0.3s 颜色/边框过渡 |
 | 主题上游 | `scripts/update-theme.ts` | 从 `radishzzz/astro-theme-retypeset` 合并主题更新 |
@@ -394,7 +394,7 @@ Vite 加载 `astro.config.ts` 时会把配置导入图里的依赖全部内联�
 |------|--------|------|
 | `allowBuilds` | `esbuild` / `sharp` / `simple-git-hooks` / `workerd` 均 `false` | 显式禁用这 4 个包的安装期构建脚本（引入自 commit `195059c`「配置 pnpm 禁用部分包的自动构建」）。**不要顺手删**，删掉等于恢复构建脚本执行 |
 | `trustPolicy` | `no-downgrade`；`trustPolicyExclude` 与 `onlyTrustedDependencies` 同为 rollup 插件 / chokidar / semver | 这 3 个包必须执行构建脚本，故在例外名单里成对出现。其余包走 pnpm 默认信任策略 |
-| `overrides` | 23 条安全与兼容钉版 | 见下节 |
+| `overrides` | 28 条安全与兼容钉版 | 见下节 |
 
 ### `overrides` 是漏洞处理的主战场
 
@@ -402,15 +402,18 @@ Vite 加载 `astro.config.ts` 时会把配置导入图里的依赖全部内联�
 
 | 传递依赖 | 引入方 | 钉版 |
 |----------|--------|------|
-| `dompurify@3` | `mermaid`（依赖 `^3.3.3`）| `^3.4.16`（GHSA-p98j-92pf-mc4p DOM XSS）|
 | `undici@7` | `miniflare`（精确钉 `7.29.0`）| `^7.29.1`（GHSA-3wwx-pv8p-q78v 解压 DoS），**只约束 7.x**，astro 链上的 8.x 不受影响 |
 | `svgo@4` / `sharp` | `astro-compress` | `^4.1.0` / `^0.35.4` |
 | `js-yaml@4` | `@astrojs/internal-helpers`（astro 链）| `^4.3.2`（maxTotalMergeKeys 空 merge 源 CPU DoS）|
 | `fast-uri` | `ajv`（`^3.0.1`）| `^3.1.9`（authority 注入 + 主机混淆 + scheme 伪造 / 路径等价 / 首段冒号 scheme 注入）|
 | `minimatch` | `eslint` → `@eslint/config-array`、`@typescript-eslint/typescript-estree` | `^11.0.1`（GHSA-g3hv-75wg-m249 globparts 放大 DoS）；10.x 无修补版，补丁线直接跳到 11.x |
 
+> **2026-12-22 移除了两条**：`dompurify@3` 与 `mermaid@10`。图表从 Mermaid 换成 Pele 后，
+> `mermaid` / `rehype-mermaid` 已不在依赖树内，这两条钉版变成空转（lockfile 里只剩 overrides 段那两行）。
+> 以后再加回 Mermaid 或任何渲染库时，重新按下面流程钉版。
+
 **处理流程：`pnpm audit --prod` 报错 → 确认引入方与受影响版本区间 → 在 `overrides` 钉同 minor 补丁 →
-每条 override 必须带注释写明「谁引入 / 哪个版本修 / 是否同 minor」**（现有 23 条中，安全类均已按此格式）。
+每条 override 必须带注释写明「谁引入 / 哪个版本修 / 是否同 minor」**（现有 28 条中，安全类均已按此格式）。
 优先钉补丁版本而不是升级直接依赖，可避免把不相关的大版本一起拖进来。
 
 历史上因此反复红过 CI：#402、#406、#431、#438 —— 每次修复都只动 `pnpm-lock.yaml` +
@@ -454,7 +457,7 @@ Vite 加载 `astro.config.ts` 时会把配置导入图里的依赖全部内联�
   （**注意：CI 不跑 `pnpm lint`**，见 KEY QUIRKS 的 lint 基线条目）
 - **`pnpm audit --prod` 是硬门禁**：报出的多为传递依赖漏洞，修复路径是在 `pnpm-workspace.yaml` 的
   `overrides` 里钉补丁版本（只动 lockfile + workspace 文件），而不是升级直接依赖。
-  完整处理流程与现有 23 条钉版见「设备与文件系统约束 → `overrides` 是漏洞处理的主战场」
+  完整处理流程与现有 28 条钉版见「设备与文件系统约束 → `overrides` 是漏洞处理的主战场」
 - 其他 workflow：PR 审查（`pr-review.yml`）、PR 分类（`pr-triage.yml`）、定时维护（`maintenance.yml`）、贡献数据更新（`update-contributions.yml`，每周日 cron）
 - 域名：cgartlab.com
 
@@ -697,7 +700,7 @@ zh-tw 的 locale/UI/数据/文案基础设施存在但**未启用**：`src/confi
 **Rehype：**
 
 1. `rehypeKatex` — LaTeX 渲染
-2. `rehypeMermaid` — Mermaid 构建时渲染（`strategy: 'pre-mermaid'`）
+2. `rehypeMermaidBlock` — 本地插件，把 ` ```mermaid ` 代码块改写成 `<pre class="mermaid">`（取代 `rehype-mermaid` 的 `pre-mermaid` 策略，渲染交给浏览器端 Pele）
 3. `rehypeSlug` — 标题 ID 生成（必须在 heading-anchor 之前）
 4. `rehypeHeadingAnchor` — 锚链图标（依赖 rehypeSlug 的 ID）
 5. `rehypeImageProcessor` — 图片路径处理
@@ -708,7 +711,7 @@ zh-tw 的 locale/UI/数据/文案基础设施存在但**未启用**：`src/confi
 **注意事项**：
 
 - 添加新插件时注意插入顺序，尤其是依赖上游 ID 或 AST 结构的
-- `excludeLangs: ['mermaid']` 防止 Shiki 与 rehypeMermaid 冲突
+- `excludeLangs: ['mermaid']` 防止 Shiki 把 mermaid 源码染成代码块（Pele 要读的是原文）
 - rehype 阶段不再有 remark 的 directive 上下文
 
 ## UNOCSS 开发注意事项
@@ -982,4 +985,3 @@ pnpm lint → pnpm build → pnpm build && pnpm preview（实测：暗色/双语
 - **`pnpm` 在本机的正确用法** — store 位置见「设备与文件系统约束」。若 `pnpm` 经 corepack 调用报
   `Cannot find module ...\corepack\dist\pnpm.js`，可改用 `./node_modules/.bin/<bin>` 直接调用
 - **中文参数容易在 shell 里被搅乱** — 用 ASCII 通配或 `ls -b`；写文件后用 `cmp` 做字节比对验证
-
