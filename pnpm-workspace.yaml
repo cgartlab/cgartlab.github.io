@@ -45,6 +45,12 @@ overrides:
   # ajv 依赖 fast-uri ^3.0.1；2026-10 四条新通告（scheme 伪造 / 相对引用路径等价 / 主机混淆 /
   # 首段冒号 scheme 注入）统一把修补线推到 3.1.9，^3.1.9 为同 minor 补丁
   fast-uri: ^3.1.9
+  # 安全修复：parse5 低代理项配对错误（GHSA-wp8c-jm64-5g84），受影响 >=7.0.0 <8.1.1，
+  # 修补线直接跳 8.1.1、无 7.x 补丁；@astrojs/mdx 硬钉 @astrojs/markdown-remark 7.2.4，
+  # 7.x 链上的 hast-util-from-html 2.0.x 与 hast-util-raw 9.1.x 均解析 parse5 ^7，
+  # 故 override 两个包装层到已换 parse5 ^8 的版本（2.1.0 / 9.2.2），全树收口到 8.1.1
+  hast-util-from-html: ^2.1.0
+  hast-util-raw: ^9.2.2
   # 安全修复：http-cache-semantics max-stale 处理不当可跨用户泄露缓存响应
   # (GHSA-ch52-4w7c-c8xp)，由 astro 链经 @astrojs/mdx / astro-compress 引入
   # 4.2.1 起修复，^4.2.1 当前解析到 4.3.0（同 major）
