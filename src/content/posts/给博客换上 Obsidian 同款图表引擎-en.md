@@ -13,7 +13,7 @@ abbrlink: obsidian-pele-diagrams
 
 > **AI Disclosure:** The written content and diagram design in this article are original by the author. For the code migration, DeepSeek Harness handled the specific implementation; the author provided requirements, verification criteria, and final review.
 
-![Cover: thumbnails of common diagram types in three rows of cards, with a state-diagram rail on the far right](./_images/给博客换上%20Obsidian%20同款图表引擎-1797756526842.png)
+![Cover: a gallery of twelve diagram-type cards, with a tall state-diagram rail on the far right](./_images/diagram-engine-cover-en.png)
 
 ## What Changed in This Update
 
@@ -99,9 +99,9 @@ flowchart LR
     D --> G["Publish"]
 ```
 
-**How to read it:** The diagram has just two kinds of elements: nodes and arrows. Rectangular nodes are steps, diamond nodes are decision points, and the words on an arrow are the branch condition—follow the arrows and you've read the whole path.
+**How to read it:** Rectangular nodes are steps, diamond nodes are decision points, and the words on an arrow are the branch condition—follow the arrows and you've read the whole path.
 
-**When to use it:** Tutorial steps, how an approval moves along, where users enter a feature and where they stall—content that sorts into "do this, then that, continue if so, otherwise something else" belongs on a flowchart. Explaining a plan to non-technical colleagues often goes faster with one flowchart than three paragraphs of text. The one above is this post's own publishing pipeline.
+**When to use it:** Tutorial steps, how an approval moves along, where users enter a feature and where they stall—content that sorts into "do this, then that, continue if so, otherwise something else" belongs on a flowchart. Explaining a plan to non-technical colleagues often goes faster with one flowchart than three paragraphs of text. This is the publishing pipeline of this very post.
 
 **When not to use it:** When there are fewer than three steps, a plain list is simpler.
 
@@ -125,11 +125,11 @@ sequenceDiagram
     B-->>R: Diagram is ready
 ```
 
-**How to read it:** The diagram is built from two kinds of elements: lifelines and messages. Each participant owns a column with a vertical lifeline hanging below; time flows downward—the lower, the later. Arrows are messages: solid for requests, dashed for returns, the words on an arrow being its content—follow them down and one interaction reads end to end.
+**How to read it:** Each participant owns a column with a vertical lifeline hanging below; time flows downward—the lower, the later. Arrows are messages: solid for requests, dashed for returns, the words on an arrow being its content—follow them down and one interaction reads end to end.
 
 When reading, pick one lifeline and watch when it speaks and when it falls silent—who holds the initiative becomes clear.
 
-**When to use it:** If the question is "who speaks first, how the messages travel back and forth, where it stalls," the sequence diagram takes it: the stages of an API call end to end, the user–frontend–backend triangle in a product, why an integration stalled (who is waiting on whose reply). For protocol analysis and incident post-mortems it's close to the only expression that gets the order right. The one above is this post's own diagram-loading chain.
+**When to use it:** If the question is "who speaks first, how the messages travel back and forth, where it stalls," the sequence diagram takes it: the stages of an API call end to end, the user–frontend–backend triangle in a product, why an integration stalled (who is waiting on whose reply). For protocol analysis and incident post-mortems it's close to the only diagram that gets the order right. The loading chain in this post runs exactly these steps.
 
 **When not to use it:** Past five or six participants the width collapses into a crowd—merge roles first, or split by phase into two diagrams.
 
@@ -154,11 +154,11 @@ mindmap
       Twenty common diagrams
 ```
 
-**How to read it:** The diagram is just one structure: a tree branching out from a center. The center is the topic; each ring outward is one more level of breakdown, and levels nest by subordination—follow any twig from root to leaf and you've read one complete line of thought.
+**How to read it:** The whole picture is one tree branching out from a center: the topic at the middle; each ring outward is one more level of breakdown, and levels nest by subordination—follow any twig from root to leaf and you've read one complete line of thought.
 
 No arrows, no order, no values in the picture—all it does is gather a web of thoughts into a tree.
 
-**When to use it:** One topic splitting into blocks, each block into more blocks—content shaped like that fits: brainstorming before drafting, sorting meeting notes, splitting a field into columns. It's structurally identical to tools like XMind—sketches move over as-is. The side effect I value most: structural gaps stare back at you as empty branches. A direction with a single lonely twig means that part hasn't been thought through yet.
+**When to use it:** One topic splitting into blocks, each block into more blocks—content shaped like that fits: brainstorming before drafting, sorting meeting notes, splitting a field into columns. It's structurally identical to tools like XMind—sketches move over as-is. The side effect I value most: structural gaps turn into empty branches that stare back at you. A direction with a single lonely twig means that part hasn't been thought through yet.
 
 **When not to use it:** When you need to express direction, order, or causality, switch to a flowchart or a state diagram. One practical constraint: node text must be short—a full sentence in one node wrecks the layout.
 
@@ -204,7 +204,7 @@ gantt
 
 **How to read it:** The horizontal axis is a real calendar; each task is one bar—the start date gives the start, the length gives the duration.
 
-**When to use it:** A few steps, each lasting so long, in what order—schedules are exactly that shape, and the Gantt chart is built for them: project schedules, aligning on delivery rhythm with partners, a personal annual plan (it forces you to translate "later, maybe" into dates). In collaboration, one schedule chart in the group chat, each party checking their own stretch, saves several rounds of text back-and-forth. The one above is this migration's real schedule.
+**When to use it:** A few steps, each lasting so long, in what order—schedules are exactly that shape, and the Gantt chart is built for them: project schedules, aligning on delivery rhythm with partners, a personal annual plan (it forces you to translate "later, maybe" into dates). In collaboration, one schedule chart in the group chat, each party checking their own stretch, saves several rounds of text back-and-forth. The migration ran on this schedule.
 
 **When not to use it:** With dozens of tasks, or once you need resource scheduling (this person is carrying three things this month), hand it to a real project-management tool.
 
@@ -223,7 +223,7 @@ pie showData
 
 **How to read it:** The whole circle is the whole; each slice's angle is its share. Slices fan out clockwise from the top, so have the data sorted from large to small—the chart reads much better that way. The human eye is poor at telling angle differences apart, which is why printing the numbers on the chart is worth it.
 
-**When to use it:** "What share does each part take of one whole"—topic mix, where the time goes, how a budget splits—questions like that belong to the pie. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice. The one above is this site's article mix (illustrative numbers).
+**When to use it:** "What share does each part take of one whole"—topic mix, where the time goes, how a budget splits—questions like that belong to the pie. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice. This site's article mix looks exactly like this (illustrative numbers).
 
 **When not to use it:** More than five or six slices, several shares close in size, or a need to compare two wholes—switch to bars.
 
@@ -244,7 +244,7 @@ xychart-beta
 
 **When to use it:** Which of these numbers is bigger, how one number moves over time—it covers both: year-in-review posts (the demo is posts per year), comparing a few sets of numbers, watching one metric move over time. For creators who don't write code it may be the lowest-barrier "real data chart"—list the numbers and it renders, in the site's theme colors.
 
-**When not to use it:** Past a dozen or so data points, or once you need scatter or stacked complexity, do it in a proper charting tool, export an image, paste it in.
+**When not to use it:** Past a dozen or so data points, or once you need scatter plots or stacked series, take it to a proper charting tool, export an image, and paste that in.
 
 ### Quadrant chart: prioritizing on two axes
 
@@ -267,7 +267,7 @@ quadrantChart
 
 **How to read it:** Two axes, each one dimension, slicing the plane into four regions; each item is given a subjective score on both and lands as a point. The four quadrants can be named—in the demo, the top-right one is "Worth doing properly": high effort, high value. The same batch of things listed in a table lies flat; dropped into a quadrant, it gains position—one glance tells who sits where.
 
-**When to use it:** Weigh a pile of things on two dimensions and the trade-off often surfaces on its own: topic priority (effort × value), tool selection (cost × benefit), showing the team "why this one first" in one picture. In review meetings there's another use: treat the axes as a whiteboard and plot items together with the team—the plotting itself is the discussion. Throw the to-do list in, and "do it right away" and "drop it" sort themselves. The one above uses illustrative coordinates.
+**When to use it:** Weigh a pile of things on two dimensions and the trade-off often surfaces on its own: topic priority (effort × value), tool selection (cost × benefit), showing the team "why this one first" in one picture. In review meetings there's another use: treat the axes as a whiteboard and plot items together with the team—the plotting itself is the discussion. Throw the to-do list in, and "do it right away" and "drop it" sort themselves. My own topic trade-offs are plotted here (illustrative coordinates).
 
 **When not to use it:** A third consideration breaks it—two dimensions are its ceiling. Too many items pile into a blob—nobody reads a twenty-point quadrant.
 
@@ -290,9 +290,9 @@ journey
       Share or bookmark: 4: Reader
 ```
 
-**How to read it:** Rows are grouped into stages; each row is one action, followed by a score (0–10) and the participant, and one row can carry several roles. When reading the scores joined into a curve, look for two positions first: the highest score tells you which moment to amplify; the lowest tells you what to fix next.
+**How to read it:** Rows are grouped into stages; each row is one action, followed by a score (0–10) and the role, and one row can carry several roles. When reading the scores joined into a curve, look for two positions first: the highest score tells you which moment to amplify; the lowest tells you what to fix next.
 
-**When to use it:** An experience from start to finish, and how each step felt—a reader's path through an article, a service-design walkthrough, showing the team where exactly the user got annoyed: all of these lay out naturally as a journey. The subject isn't limited to software users—an audience leaving a talk, a customer completing a purchase all work. The one above is the experience of reading this post (the scores are illustrative).
+**When to use it:** An experience from start to finish, and how each step felt—a reader's path through an article, a service-design walkthrough, showing the team where exactly the user got annoyed: all of these lay out naturally as a journey. The subject isn't limited to software users—an audience leaving a talk, a customer completing a purchase all work. A reader's experience with this post runs roughly along this line (the scores are illustrative).
 
 **When not to use it:** A flow with several roles on stage at once it can't express—use a swimlane flowchart.
 
@@ -380,7 +380,7 @@ gitGraph
 
 **How to read it:** Each row is a branch, dots are commits, and horizontal position is order—follow the main line left to right and you've read the repository's story; where two lines come back together is a merge.
 
-**When to use it:** "A line grows out, then flows back in"—the collaboration story is what it tells best: teaching Git workflows in tutorials (how branches open, how they merge), showing in release notes how a change landed on the trunk, explaining to a collaborator "why this one gets its own branch." It's also the entry point for explaining Git to non-technical readers: understand the picture first, and the commands get much easier. This site's convention—one branch per topic, merged after verification—is exactly what the demo shows.
+**When to use it:** "A line grows out, then flows back in"—the collaboration story is what it tells best: teaching Git workflows in tutorials (how branches open, how they merge), showing in release notes how a change landed on the trunk, explaining to a collaborator "why this one gets its own branch." It's also the entry point for explaining Git to non-technical readers: understand the picture first, and the commands get much easier. This site's convention—one branch per topic, merged after verification—is exactly what this diagram shows.
 
 **When not to use it:** It promises no date or duration precision—the horizontal axis is order, not a calendar.
 
@@ -426,13 +426,15 @@ Research,Diagrams,5
 Diagrams,Finished draft,15
 ```
 
-**How to read it:** Each rectangle is a node, and the wider the line, the bigger the amount—follow it left to right to see where a total comes from and where it drains to. The demo above is a true week of my writing time.
+**How to read it:** Each rectangle is a node, and the wider the line, the bigger the amount—follow it left to right to see where a total comes from and where it drains to. This is a true week of my writing time.
 
 **When to use it:** "Where did the time go," "how is the budget split," "which pages does the traffic enter by and leave to"—any income, outflow, or allocation question.
 
 **When not to use it:** Shares without a direction to them read better as a pie; and once nodes multiply, the lines tangle into spaghetti.
 
 ### Radar: scoring a few things on many dimensions
+
+How do you compare a few things when each has strengths and weaknesses? Score each on the same set of dimensions, and you get a radar chart.
 
 ```mermaid
 radar-beta
@@ -470,7 +472,7 @@ treemap-beta
 
 **When to use it:** When the shares have more than one layer. A pie chart flattens one layer; a treemap nests as deep as the data goes—budgets, time, storage all fit.
 
-**When not to use it:** When exact numbers matter—eyes don't compare areas well; for ranking, hand it to bars.
+**When not to use it:** When exact numbers matter—the eye reads area poorly; hand rankings to bars.
 
 ### Venn: the overlaps between sets
 
@@ -493,6 +495,8 @@ venn-beta
 **When not to use it:** Past three sets the circles tangle into mush—a table does better.
 
 ### Ishikawa: causes laid out on a skeleton
+
+A bad outcome usually has a pile of causes hanging behind it—a fishbone gives them a skeleton.
 
 ```mermaid
 ishikawa-beta
@@ -576,7 +580,7 @@ That's all twenty. Beyond these, Pele also supports organization charts, ER diag
 
 Twenty types in one pass—time to wrap up. This section has no new demos, only one point: **don't start from "which types can I draw"; start from "what do you want the reader to understand."** Before drawing, answer one question—which question does this diagram answer for the reader? Write that question down as a single sentence and pin it beside your draft; the diagram type is just the shape of that sentence's answer. Most of the time, once the question is written down, the diagram has already chosen itself.
 
-Sort the common questions, and most diagram decisions in everyday content work fall into these:
+Lay the common questions out, and most everyday diagram decisions fall into just these:
 
 **"What are the steps of this thing?"** — Flowchart.
 
