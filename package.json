@@ -43,7 +43,7 @@
     "rehype-slug": "^6.0.0",
     "remark-directive": "^4.0.0",
     "remark-math": "^6.0.0",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "sharp": "^0.35.6",
     "twikoo": "^1.7.24",
     "unist-util-visit": "^5.2.0"
@@ -69,7 +69,7 @@
     "typescript": "~6.0.3",
     "unocss": "66.14.0",
     "unocss-preset-theme": "^0.14.1",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
