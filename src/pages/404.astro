@@ -10,8 +10,10 @@ const _pageNotFoundTitle = {
 }[_currentLang] || 'Page Not Found - 404'
 ---
 
+<!-- 只生成 /404/ 一个页面，没有 /en/404/：声明单语言，避免 hreflang 与语言切换指向不存在的地址 -->
 <Layout
   postTitle={_pageNotFoundTitle}
+  supportedLangs={['zh']}
 >
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />

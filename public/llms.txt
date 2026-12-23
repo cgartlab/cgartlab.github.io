@@ -5,7 +5,7 @@
 ## 近期文章
 
 - [收藏只是搬运，记录才是长进 - No.27](https://cgartlab.com/posts/column-27/): 收藏只是搬运，记录才是长进。收藏的东西不跟你走，写下来的判断才跟你走。从怎么换问题、怎么拆、怎么验证能不能换钱，讲到知识管理到底是什么、有哪四个特征。
-- [给博客换上 Obsidian 同款图表引擎](https://cgartlab.com/posts/obsidian-pele-diagrams/): 博客的图表渲染这次和 Obsidian 全面对齐：换上 Obsidian 1.15 同款的开源图表引擎 Pele，构建时只留原文、进入视口再渲染、样式跟随明暗主题。本文记录完整迁移思路，用十二种常用图表做全套实时演示，并附一份按问题挑图的小指南。
+- [给博客换上 Obsidian 同款图表引擎](https://cgartlab.com/posts/obsidian-pele-diagrams/): 博客的图表渲染这次和 Obsidian 全面对齐：换上 Obsidian 1.15 同款的开源图表引擎 Pele，构建时只留原文、进入视口再渲染、样式跟随明暗主题。本文记录完整迁移思路，用二十种常用图表做全套实时演示，并附一份按问题挑图的小指南。
 - [设计师工作难找，是 AI 太强还是你的作品集过时了 - No.26](https://cgartlab.com/posts/column-26/): 工作难找，但别把力气花在抱怨大环境上。设计师真正能控的是作品集——它不该是躺着不动的 PDF，而是一个会持续更新的活网站。从雇主视角讲清楚：为什么活的站点比静态作品集更能证明你能解决什么。
 - [你不知道的 AI 优雅食用指南（二）：先管好数据，再谈提示词](https://cgartlab.com/posts/ai-guide-data-first/): 从 Notion 丢数据的经历出发，讲清 AI 时代的数据主权、平台数据导出、法律可携带权与本地 Agent 数据管理。
 - [苹果产品那些不够颠覆，却被狠狠学习的细节 - No.25](https://cgartlab.com/posts/column-25/): Apple 那些没被发布会当重点讲的招数，反而被全行业学了十几年。分四组拆开看，它们都不发明新东西，只把已有的事定成一个不用再解释的默认值。
@@ -38,7 +38,7 @@
 ## English Articles
 
 - [Bookmarking Is Just Moving — Writing It Down Is How You Grow - No.27](https://cgartlab.com/en/posts/column-27/): "Bookmarks don't follow you into a new field — your written judgments do. On knowledge management, Luhmann's Zettelkasten, and making what you love pay.
-- [The Blog Now Renders Diagrams with Obsidian's Own Engine](https://cgartlab.com/en/posts/obsidian-pele-diagrams/): "The blog's diagram rendering is now fully aligned with Obsidian: I switched to Pele, the open-source engine shipped with Obsidian 1.15. Build time only preserves the source text, diagrams render as they scroll into view, and styling follows the site's light/dark theme. This post records the full migration story, demonstrates twelve common diagram types with live examples, and closes with a short guide to picking the right diagram for your content.
+- [The Blog Now Renders Diagrams with Obsidian's Own Engine](https://cgartlab.com/en/posts/obsidian-pele-diagrams/): "The blog's diagram rendering is now fully aligned with Obsidian: I switched to Pele, the open-source engine shipped with Obsidian 1.15. Build time only preserves the source text, diagrams render as they scroll into view, and styling follows the site's light/dark theme. This post records the full migration story, demonstrates twenty common diagram types with live examples, and closes with a short guide to picking the right diagram for your content.
 - ["Designers Can't Find Work — Is AI Too Strong, or Is Your Portfolio Outdated? · No.26](https://cgartlab.com/en/posts/column-26/): "Jobs are hard to find, but blaming the environment fixes nothing. What a designer can actually control is the portfolio — not a static PDF, but a living website that keeps updating. An employer's-eye view of why a live site proves what you can solve better than any static portfolio.
 - [The Apple Design Details Nobody Calls Revolutionary, Yet Everyone Copies · No.25](https://cgartlab.com/en/posts/column-25/): Apple rarely headlines these moves, yet the industry has copied them for a decade — Taptic Engine haptics, superellipse corners, standardized widgets, seamless device handoff. One pattern — make what exists a default nobody must explain.
 - [Reading, Thinking, Writing — Which Matters Most? · No.24](https://cgartlab.com/en/posts/weekly-24/): Writing matters far more than reading or thinking — not as an endpoint, but as an entry point. Three personal experiences make the case.

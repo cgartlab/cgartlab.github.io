@@ -4,6 +4,7 @@ import LanguageSwitcherIcon from '@/assets/icons/language-switcher.svg'
 import SearchIcon from '@/assets/icons/search-icon.svg'
 import ThemeToggleIcon from '@/assets/icons/theme-toggle.svg'
 import { moreLocales, themeConfig } from '@/config'
+import { getLangFromPath } from '@/i18n/lang'
 import { getNextGlobalLangPath, getNextSupportedLangPath } from '@/i18n/path'
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
    * the honest destination for a translation that does not exist.
    */
   langFallback?: string
+  /** 按目标语言覆盖切换地址：路径在语言间不同的页面（如标签页 专栏 ↔ Journal）由页面计算好传入 */
+  langPaths?: Partial<Record<Language, string>>
 }
 
 const {
@@ -23,7 +26,7 @@ const {
   dark: { background: darkMode },
 } = themeConfig.color
 
-const { supportedLangs, variant = 'default', langFallback = '' } = Astro.props
+const { supportedLangs, variant = 'default', langFallback = '', langPaths = {} } = Astro.props
 const currentPath = Astro.url.pathname
 const hasCounterpart = supportedLangs.length !== 1
 
@@ -31,11 +34,12 @@ const showLanguageSwitcher = moreLocales.length > 0
   // 当前页只支持一种语言时（如 en-only 标签页），切换按钮会解析为自我链接；
   // 文章页给了 fallback（另一语言的文章列表），那就照常显示
   && (hasCounterpart || langFallback.length > 0)
+const defaultNextUrl = supportedLangs.length > 0
+  ? getNextSupportedLangPath(currentPath, supportedLangs)
+  : getNextGlobalLangPath(currentPath)
 const nextUrl = !hasCounterpart
   ? langFallback
-  : supportedLangs.length > 0
-    ? getNextSupportedLangPath(currentPath, supportedLangs)
-    : getNextGlobalLangPath(currentPath)
+  : (langPaths[getLangFromPath(defaultNextUrl)] ?? defaultNextUrl)
 ---
 
 <div

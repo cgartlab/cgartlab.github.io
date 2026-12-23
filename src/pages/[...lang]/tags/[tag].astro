@@ -1,11 +1,13 @@
 ---
+import type { Language } from '@/i18n/config'
 import PostList from '@/components/PostList.astro'
 import TagList from '@/components/TagList.astro'
 import { allLocales } from '@/config'
 import tagMetaRaw from '@/config/tag-meta.json'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { getLocalizedPath, getTagPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
-import { getAllTags, getPostsByTag, getTagSupportedLangs } from '@/utils/content'
+import { getAllTags, getEquivalentTag, getPostsByTag, getTagSupportedLangs } from '@/utils/content'
 
 interface TagMetaEntry {
   title: string
@@ -37,6 +39,16 @@ const posts = await getPostsByTag(tag, currentLang)
 const allTags = await getAllTags(currentLang)
 const supportedLangs = await getTagSupportedLangs(tag)
 
+// 同名标签在不同语言里可能叫不同名字（专栏 ↔ Journal）：切换语言时跳到目标语言里真实存在的标签页，
+// 不能只换语言前缀，否则 /en/tags/专栏/ 这类地址是 404
+const langPaths: Partial<Record<Language, string>> = {}
+for (const lang of supportedLangs) {
+  if (lang === currentLang)
+    continue
+  const equivalent = await getEquivalentTag(tag, lang)
+  langPaths[lang] = equivalent ? getTagPath(equivalent, lang) : getLocalizedPath('tags', lang)
+}
+
 const customMeta = tagMeta[tag]?.[currentLang]
 
 const pageTitle = customMeta?.title ?? (currentLang === 'zh'
@@ -50,6 +62,7 @@ const pageDescription = customMeta?.description
 
 <Layout
   supportedLangs={supportedLangs}
+  langPaths={langPaths}
   postTitle={pageTitle}
   postDescription={pageDescription}
 >
