@@ -33,6 +33,12 @@ overrides:
   # 安全修复：deepmerge-ts 递归对象图栈溢出 DoS (CVE-2026-40345 / GHSA-ggr8-5vv4-36mx)
   # astro-compress 仅用 deepmergeCustom({mergeArrays:false})，v8 保留该 API
   deepmerge-ts: ^8.0.1
+  # 安全修复：domutils 深层嵌套/宽文档导致 CPU 爆炸与调用栈溢出，6 则 advisory 统一在 4.0.3 修补
+  # （GHSA-42h4-gpjh-8xhf / GHSA-67qx-9g9r-35qr / GHSA-qx47-vpjg-465w /
+  # GHSA-f3vc-4w2g-4762 / GHSA-5pwf-qwq7-cwxj / GHSA-pvqx-4ghw-x6gp）。
+  # 引入方：astro/svgo/css-select（声明 ^3.x）与 htmlparser2（^4.x）；3.x 无修补版，
+  # 跨 major（3 → 4）。均为构建期依赖，已用 build 与 node-html-parser 全站扫描验证。
+  domutils: ^4.0.3
   esbuild: '>=0.28.1'
   # 安全修复：fast-uri authority 注入 (GHSA-qw65-cvwx-89v3) + 未闭合括号主机混淆 (GHSA-58mr-gqgx-xq4g)
   # ajv 依赖 fast-uri ^3.0.1；2026-10 四条新通告（scheme 伪造 / 相对引用路径等价 / 主机混淆 /
