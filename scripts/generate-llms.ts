@@ -52,13 +52,13 @@ function parseFrontmatter(content: string): Frontmatter {
     if (!inFm)
       break
     if (trimmed.startsWith('title:')) {
-      fm.title = trimmed.slice(6).replace(/^["']|["']$/g, '').trim()
+      fm.title = trimmed.slice(6).trim().replace(/^["']|["']$/g, '').trim()
     }
     else if (trimmed.startsWith('published:')) {
       fm.published = trimmed.slice(10).trim()
     }
     else if (trimmed.startsWith('description:')) {
-      fm.description = trimmed.slice(12).replace(/^["']|["']$/g, '').trim()
+      fm.description = trimmed.slice(12).trim().replace(/^["']|["']$/g, '').trim()
     }
     else if (trimmed.startsWith('draft:')) {
       fm.draft = trimmed.slice(6).trim() === 'true'
