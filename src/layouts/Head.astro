@@ -17,10 +17,11 @@ interface Props {
   ogImage?: string
   postSchemaType?: 'SoftwareApplication' | 'Product'
   supportedLangs?: Language[]
+  langPaths?: Partial<Record<Language, string>>
 }
 
 // Props and Language
-const { postTitle, postDescription, postSlug, postDate, postUpdated, postKatex, ogImage, postSchemaType, supportedLangs = [] } = Astro.props
+const { postTitle, postDescription, postSlug, postDate, postUpdated, postKatex, ogImage, postSchemaType, supportedLangs = [], langPaths = {} } = Astro.props
 const { currentLang } = getPageInfo(Astro.url.pathname)
 const currentUI = ui[currentLang as keyof typeof ui] ?? {}
 
@@ -138,13 +139,15 @@ const softwareApp = postSchemaType === 'SoftwareApplication' ? softwareAppMeta[p
   const hasRestrictedLangs = supportedLangs.length > 0
     && !(supportedLangs.length === allLocales.length && allLocales.every(l => supportedLangs.includes(l as Language)))
   const langs = hasRestrictedLangs ? supportedLangs : allLocales
-  const alternateUrls = langs.map(l => ({
-    lang: l === 'zh-tw' ? 'zh-TW' : l,
-    href: new URL(
-      l === defaultLocale ? pathWithoutLang : `/${l}${pathWithoutLang}`,
-      Astro.url.origin,
-    ).href,
-  }))
+  // langPaths 是页面给出的「目标语言真实地址」（如标签页 专栏 ↔ Journal），
+  // 优先于把路径原样换语言前缀（后者会指向不存在的 404 页面）
+  const alternateUrls = langs.map((l) => {
+    const naivePath = l === defaultLocale ? pathWithoutLang : `/${l}${pathWithoutLang}`
+    return {
+      lang: l === 'zh-tw' ? 'zh-TW' : l,
+      href: new URL(langPaths[l] ?? naivePath, Astro.url.origin).href,
+    }
+  })
   return alternateUrls.map(({ lang, href }) => (
     <link rel="alternate" hreflang={lang} href={href} />
   ))
@@ -160,7 +163,7 @@ const softwareApp = postSchemaType === 'SoftwareApplication' ? softwareAppMeta[p
     return (
       <link
         rel="alternate"
-        href={new URL(pathWithoutLang, Astro.url.origin).href}
+        href={new URL(langPaths[defaultLocale] ?? pathWithoutLang, Astro.url.origin).href}
         hreflang="x-default"
       />
     )
@@ -172,7 +175,8 @@ const softwareApp = postSchemaType === 'SoftwareApplication' ? softwareAppMeta[p
   )[0]
   if (!preferred)
     return null
-  const href = preferred === defaultLocale ? pathWithoutLang : `/${preferred}${pathWithoutLang}`
+  const href = langPaths[preferred]
+    ?? (preferred === defaultLocale ? pathWithoutLang : `/${preferred}${pathWithoutLang}`)
   return (
     <link
       rel="alternate"

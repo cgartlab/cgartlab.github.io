@@ -85,6 +85,15 @@
 ### 依赖审计门禁不可绕过
 - 失误：`pnpm audit` 门禁因新通告变红 → 规则：新增依赖先跑 `pnpm audit`；临时豁免须写理由并在通告修复后立刻移除（commit 34e5f84b、dc5c9bfa）
 
+### 改 remark/rehype 插件后必须删 Astro 内容缓存
+- 失误：改 `src/plugins/rehype-mermaid-block.mjs` 后重建，dist 完全没有变化；插件里打日志也被跳过（文章末尾加 marker 的实验证明 markdown 渲染结果被复用）→ 规则：动任何 remark/rehype 插件后先删 `node_modules/.astro/data-store.json` 再 `pnpm build`，否则看到的是旧产物
+
+### Windows 大小写不敏感会伪造「两个目录都存在」
+- 失误：`Test-Path dist\tags\ai` 与 `dist\tags\AI` 都返回 True，`Select-String` 默认又不区分大小写，据此误判「同名标签生成了两套页面、站内有 145 个小写链接」→ 规则：核对 URL/路径大小写时用 `Get-ChildItem` 看真实名称、`Select-String -CaseSensitive`，不要在 Windows 上凭大小写判断路径是否存在
+
+### pnpm overrides 管不到 peer 依赖
+- 失误：astro 7.5.2 的 `@astrojs/astro2tsx` peer `@emnapi/runtime` 解析到 2.0.0-beta，与 `@emnapi/core@1.11.3` 不兼容（`this.bridge.setLastError is not a function`）；在 overrides 里钉 1.11.3 完全无效（lockfile 仍保留 beta）→ 规则：peer 依赖冲突不能靠 overrides 修，只能等上游收窄 peer 范围或降级引入方
+
 ## 法律页与合规
 
 ### 三份法律文档合并成一份，旧路径必须 301

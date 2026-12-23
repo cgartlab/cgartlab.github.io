@@ -2,6 +2,7 @@
 import ColumnGallery from '@/components/ColumnGallery.astro'
 import { allLocales } from '@/config'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { ui } from '@/i18n/ui'
 import Layout from '@/layouts/Layout.astro'
 import { getColumnPosts, getTagSupportedLangs } from '@/utils/content'
 
@@ -17,11 +18,13 @@ const columnTag = currentLang === 'zh' || currentLang === 'zh-tw' ? '专栏' : '
 // 目录或标签命中都算专栏，见 getColumnPosts
 const posts = await getColumnPosts(currentLang)
 const supportedLangs = await getTagSupportedLangs(columnTag)
+// 不传标题会落回首页默认标题，与首页重复；用对应语言的「专栏」名
+const pageTitle = ui[currentLang].column
 // 专栏页面内容较薄，noindex 由 src/worker.mjs 按 src/lib/noindex.mjs 清单统一设置
 // （output: 'static' 下 Astro.response.headers.set 不产出任何响应头，此前为静默失效代码）
 ---
 
-<Layout supportedLangs={supportedLangs}>
+<Layout postTitle={pageTitle} supportedLangs={supportedLangs}>
   <!-- Decorative Line -->
   <div class="uno-decorative-line" />
 
