@@ -26,7 +26,7 @@ function timingSafeEqual(a, b) {
  * - HSTS / X-Content-Type-Options / X-Frame-Options / Referrer-Policy /
  *   Permissions-Policy 直接生效（对静态站零风险）。
  * - CSP 为强制模式（Content-Security-Policy）。站点使用内联脚本/样式
- *   （Astro View Transitions、主题切换、Giscus、partytown），严格
+ *   （Astro View Transitions、主题切换、Giscus），严格
  *   nonce-based CSP 需重构，故维持 'unsafe-inline'；connect-src 必须
  *   覆盖所有运行时 fetch 目标（giscus / GA / Umami / Web3Forms / GitHub API）。
  *
@@ -394,7 +394,7 @@ export default {
 					"public, max-age=31536000, immutable",
 				);
 			}
-			// 非指纹 CSS/JS（giscus、partytown 等第三方脚本）→ 1 小时，must-revalidate
+			// 非指纹 CSS/JS（giscus 等第三方脚本）→ 1 小时，must-revalidate
 			else if (/\.(?:css|js|mjs)$/.test(assetPath)) {
 				response.headers.set(
 					"Cache-Control",
