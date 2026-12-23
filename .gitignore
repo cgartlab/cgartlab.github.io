@@ -76,8 +76,6 @@ src/content/posts/*.base
 # 运维日志
 logs/
 
-# pnpm patch 产物
-patches/
 
 # LQIP 构建产物
 src/assets/lqip/

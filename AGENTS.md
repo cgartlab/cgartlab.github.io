@@ -25,7 +25,6 @@ cgartlab.github.io/
 │   ├── llms.txt · github-repos.json   # 构建生成
 │   └── robots.txt · favicon.ico · 站点验证 txt（Google / 微信）
 ├── scripts/                 # 构建与运维脚本（tsx 运行）
-├── patches/                 # pnpm patch（partytown）
 ├── dist/                    # 构建产物（gitignore，Worker 静态资源目录）
 └── src/                     # 全部源码；本机同时是 Obsidian vault 根
     ├── worker.mjs           # Worker 入口：重定向 / 缓存头 / 安全头 / TG 推送
@@ -867,7 +866,7 @@ CJK 文本间距和断词优化。
 - **不要 `git add -A`** —— 只 add 自己新建/修改的明确文件（本工作区其他仓库混有未提交工作）
 - 破坏性远端操作（`push`、删分支、改 ruleset）先确认
 - 注意 `.gitignore` 与实际跟踪状态的差异：**已跟踪文件即使命中 ignore 规则仍会被跟踪**
-  （如 `patches/*.patch`、`0-文章数据库.base`、`src/assets/lqip-map.json`）
+  （如 `0-文章数据库.base`、`src/assets/lqip-map.json`）
 - `git status` 干净 ≠ 无风险：`.obsidian/` 等设备本地文件根本不进版本控制，改动不会显现；
   且 `untrackedCache` 会漏报未跟踪文件（见「设备与文件系统约束」）
 
