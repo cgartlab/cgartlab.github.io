@@ -11,6 +11,7 @@ const isAboutActive = isAbout
 const isWorksActive = isWorks
 const isColumnActive = isColumn
 const isResourceActive = isResource
+const isGlossaryActive = /\/glossary\/?$/.test(Astro.url.pathname)
 
 function getNavItemClass(isActive: boolean) {
   return isActive
@@ -43,6 +44,11 @@ const navItems = [
     href: '/tags/',
     label: currentUI.tags,
     className: getNavItemClass(isTagActive),
+  },
+  {
+    href: '/glossary/',
+    label: currentUI.glossaryTitle,
+    className: getNavItemClass(isGlossaryActive),
   },
   {
     href: '/about/',

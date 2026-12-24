@@ -48,6 +48,10 @@ export const ui = {
     relatedPosts: 'Related Posts',
     pillarFeatured: 'Featured Articles',
     pillarTags: 'Explore by Tag',
+    galleryNav: 'Image gallery',
+    galleryPrev: 'Previous image',
+    galleryNext: 'Next image',
+    galleryImage: 'Image {i} of {n}',
   },
   'zh': {
     title: 'CGArtLab',
@@ -98,6 +102,10 @@ export const ui = {
     relatedPosts: '相关文章',
     pillarFeatured: '精选文章',
     pillarTags: '主题标签',
+    galleryNav: '相册导航',
+    galleryPrev: '上一张',
+    galleryNext: '下一张',
+    galleryImage: '第 {i} 张，共 {n} 张',
   },
   'zh-tw': {
     title: 'CGArtLab',
@@ -148,5 +156,9 @@ export const ui = {
     relatedPosts: '相關文章',
     pillarFeatured: '精選文章',
     pillarTags: '主題標籤',
+    galleryNav: '相冊導覽',
+    galleryPrev: '上一張',
+    galleryNext: '下一張',
+    galleryImage: '第 {i} 張，共 {n} 張',
   },
 }

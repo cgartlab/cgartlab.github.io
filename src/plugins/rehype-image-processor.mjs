@@ -21,7 +21,10 @@ function parseAltSize(altText) {
 
 function createFigure(imgNode, isInGallery = false) {
 	// 获取替代文本，并剥离 |宽x高 尺寸语法（该后缀不应进入图注，也不应留在 alt 中）
-	const { caption, width, height } = parseAltSize(imgNode.properties?.alt);
+	const { caption: rawCaption, width, height } = parseAltSize(imgNode.properties?.alt);
+	// 前导 _ 只表示「不生成图注」，下划线本身不应出现在 alt 里
+	const hasAltPrefix = typeof rawCaption === "string" && rawCaption.startsWith("_");
+	const caption = hasAltPrefix ? rawCaption.slice(1).trim() : rawCaption;
 	if (typeof imgNode.properties?.alt === "string") {
 		imgNode.properties.alt = caption;
 	}
@@ -33,8 +36,8 @@ function createFigure(imgNode, isInGallery = false) {
 		imgNode.properties.height = height;
 	}
 
-	// 如果没有替代文本或者以_开头则跳过说明
-	const shouldSkipCaption = !caption || caption.startsWith("_");
+	// 没有替代文本、或 alt 带前导 _ 时跳过说明
+	const shouldSkipCaption = !caption || hasAltPrefix;
 
 	// 非画廊的单图无 alt：直接返回裸 imgNode（不包裹 figure）
 	if (shouldSkipCaption && !isInGallery) {

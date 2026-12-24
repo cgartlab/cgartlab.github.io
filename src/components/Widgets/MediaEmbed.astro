@@ -3,6 +3,8 @@ import 'lite-youtube-embed/src/lite-yt-embed.css'
 ---
 
 <script>
+import { ui } from '../../i18n/ui'
+
 // Load YouTube embed script
 async function setupYouTubeEmbeds() {
   const youtube = document.querySelectorAll('lite-youtube')
@@ -123,27 +125,219 @@ function updateEmbedTheme() {
   })
 }
 
-// Handle horizontal scrolling for gallery
-function handleGalleryWheel(e: WheelEvent) {
-  const container = (e.target as Element)?.closest('.gallery-container') as HTMLElement
-  if (!container) {
-    return
+// 画廊增强：相册下方指示点 + 左右箭头、鼠标拖拽
+type GalleryLocale = keyof typeof ui
+function galleryLocale(): GalleryLocale {
+  const raw = (document.documentElement.lang || 'zh').toLowerCase()
+  if (raw.startsWith('en')) {
+    return 'en'
   }
-
-  // Convert vertical scroll to horizontal
-  const previousScrollLeft = container.scrollLeft
-  container.scrollLeft += e.deltaY
-  if (container.scrollLeft === previousScrollLeft) {
-    return
+  if (raw === 'zh-tw' || raw === 'zh-hk' || raw === 'zh-hant') {
+    return 'zh-tw'
   }
+  return 'zh'
+}
 
-  // Prevent default scroll only if horizontal scroll occurred
-  e.preventDefault()
+const galleryDrag = new WeakMap<HTMLElement, { down: boolean, startX: number, startScroll: number }>()
+const galleryUpdaters = new Set<() => void>()
+const galleryObservers = new Set<ResizeObserver>()
+
+function setupGalleries() {
+  const containers = document.querySelectorAll<HTMLElement>('.gallery-container:not([data-gallery-ready])')
+  containers.forEach((container) => {
+    container.dataset.galleryReady = '1'
+    const L = ui[galleryLocale()]
+
+    const shell = document.createElement('div')
+    shell.className = 'gallery-shell'
+    container.parentNode?.insertBefore(shell, container)
+    shell.appendChild(container)
+
+    const nav = document.createElement('div')
+    nav.className = 'gallery-nav'
+    nav.setAttribute('role', 'group')
+    nav.setAttribute('aria-label', L.galleryNav)
+
+    const prev = document.createElement('button')
+    prev.type = 'button'
+    prev.className = 'gallery-arrow gallery-arrow-prev'
+    prev.setAttribute('aria-label', L.galleryPrev)
+    prev.textContent = '‹'
+
+    const next = document.createElement('button')
+    next.type = 'button'
+    next.className = 'gallery-arrow gallery-arrow-next'
+    next.setAttribute('aria-label', L.galleryNext)
+    next.textContent = '›'
+
+    const dots = document.createElement('div')
+    dots.className = 'gallery-dots'
+
+    nav.append(prev, dots, next)
+    shell.appendChild(nav)
+
+    const items = () => Array.from(container.querySelectorAll<HTMLElement>('.gallery-item'))
+    const scrollBehavior = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+
+    const scrollToItem = (i: number) => {
+      const item = items()[i]
+      if (!item) {
+        return
+      }
+      const delta = item.getBoundingClientRect().left - container.getBoundingClientRect().left
+      container.scrollTo({ left: container.scrollLeft + delta, behavior: scrollBehavior() })
+    }
+
+    const currentIndex = () => {
+      const list = items()
+      let best = 0
+      let bestDist = Number.POSITIVE_INFINITY
+      const cLeft = container.getBoundingClientRect().left
+      list.forEach((item, i) => {
+        const d = Math.abs(item.getBoundingClientRect().left - cLeft)
+        if (d < bestDist) {
+          bestDist = d
+          best = i
+        }
+      })
+      return { index: best, total: list.length }
+    }
+
+    const total = items().length
+    const dotEls = items().map((_, i) => {
+      const dot = document.createElement('button')
+      dot.type = 'button'
+      dot.className = 'gallery-dot'
+      dot.setAttribute('aria-label', L.galleryImage.replace('{i}', String(i + 1)).replace('{n}', String(total)))
+      dot.addEventListener('click', () => {
+        scrollToItem(i)
+      })
+      dots.appendChild(dot)
+      return dot
+    })
+
+    const update = () => {
+      const { index } = currentIndex()
+      dotEls.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === index)
+        if (i === index) {
+          dot.setAttribute('aria-current', 'true')
+        } else {
+          dot.removeAttribute('aria-current')
+        }
+        // 仅当前点进入 Tab 序列，其余用方向键访问
+        dot.tabIndex = i === index ? 0 : -1
+      })
+      const atStart = container.scrollLeft <= 2
+      const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2
+      prev.disabled = atStart
+      next.disabled = atEnd
+
+      // 只在真的有图片被容器边缘裁切时渐隐（拖动/滑动过程中）；静止时图片完整显示
+      const cRect = container.getBoundingClientRect()
+      let fadeLeft = false
+      let fadeRight = false
+      let visibleHeight = 0
+      items().forEach((item) => {
+        const r = item.getBoundingClientRect()
+        if (r.left < cRect.left - 1 && r.right > cRect.left + 1) {
+          fadeLeft = true
+        }
+        if (r.left < cRect.right - 1 && r.right > cRect.right + 1) {
+          fadeRight = true
+        }
+        if (r.right > cRect.left + 1 && r.left < cRect.right - 1) {
+          visibleHeight = Math.max(visibleHeight, item.offsetHeight)
+        }
+      })
+      container.classList.toggle('fade-left', fadeLeft)
+      container.classList.toggle('fade-right', fadeRight)
+      // 容器高度跟随当前（或滑动中可见的）图片，控制条始终紧贴图片下方
+      if (visibleHeight > 0) {
+        container.style.height = `${visibleHeight}px`
+      }
+    }
+
+    const step = () => {
+      const gap = Number.parseFloat(getComputedStyle(container).columnGap || '0') || 0
+      return container.clientWidth + gap
+    }
+
+    prev.addEventListener('click', () => container.scrollBy({ left: -step(), behavior: scrollBehavior() }))
+    next.addEventListener('click', () => container.scrollBy({ left: step(), behavior: scrollBehavior() }))
+    dots.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+        return
+      }
+      e.preventDefault()
+      const { index } = currentIndex()
+      const target = Math.max(0, Math.min(total - 1, index + (e.key === 'ArrowRight' ? 1 : -1)))
+      dotEls[target]?.focus()
+      scrollToItem(target)
+    })
+    container.addEventListener('scroll', update, { passive: true })
+
+    // 客户端路由跳转时 astro:page-load 在布局稳定前触发，scrollWidth 可能暂时等于
+    // clientWidth（图片未加载、flex 布局未展开），“下一张”会被误判为到底而禁用。
+    // 布局稳定后必须重新测量：ResizeObserver（容器尺寸 0→实际高度时触发）+ 图片
+    // load 事件 + 双 rAF 三路兜底。
+    const observer = new ResizeObserver(() => update())
+    observer.observe(container)
+    galleryObservers.add(observer)
+    container.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener('load', update, { once: true, passive: true })
+      }
+    })
+    requestAnimationFrame(() => requestAnimationFrame(update))
+
+    // 鼠标拖拽（触屏用原生滚动）
+    container.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) {
+        return
+      }
+      galleryDrag.set(container, { down: true, startX: e.clientX, startScroll: container.scrollLeft })
+      container.setPointerCapture(e.pointerId)
+    })
+    container.addEventListener('pointermove', (e) => {
+      const state = galleryDrag.get(container)
+      if (!state?.down) {
+        return
+      }
+      const dx = e.clientX - state.startX
+      if (Math.abs(dx) > 3) {
+        container.classList.add('is-dragging')
+      }
+      container.scrollLeft = state.startScroll - dx
+    })
+    const endDrag = (e: PointerEvent) => {
+      const state = galleryDrag.get(container)
+      if (state) {
+        state.down = false
+      }
+      container.classList.remove('is-dragging')
+      if (container.hasPointerCapture(e.pointerId)) {
+        container.releasePointerCapture(e.pointerId)
+      }
+      update()
+    }
+    container.addEventListener('pointerup', endDrag)
+    container.addEventListener('pointercancel', endDrag)
+
+    galleryUpdaters.add(update)
+    update()
+  })
+}
+
+function handleGalleryResize() {
+  galleryUpdaters.forEach((update) => update())
 }
 
 function setupMediaEmbedsAndListeners() {
   setupMediaEmbeds()
-  document.addEventListener('wheel', handleGalleryWheel, { passive: false })
+  setupGalleries()
+  window.addEventListener('resize', handleGalleryResize)
 }
 
 function cleanupMediaEmbedsAndListeners() {
@@ -151,7 +345,10 @@ function cleanupMediaEmbedsAndListeners() {
     videoObserver.disconnect()
     videoObserver = null
   }
-  document.removeEventListener('wheel', handleGalleryWheel)
+  window.removeEventListener('resize', handleGalleryResize)
+  galleryUpdaters.clear()
+  galleryObservers.forEach((observer) => observer.disconnect())
+  galleryObservers.clear()
 }
 
 document.addEventListener('astro:page-load', setupMediaEmbedsAndListeners)
