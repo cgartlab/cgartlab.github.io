@@ -65,30 +65,39 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
 
 <script>
 const is2xl = window.matchMedia('(min-width: 1536px)')
+// 标题进入视口顶部这一距离后即视为「当前章节」
+const ACTIVE_LINE = 80
 
 let ticking = false
 let lastActiveLink: Element | null = null
-let fallbackObserver: IntersectionObserver | null = null
-const visibleHeadings = new Set<string>()
+let tocCollapsed = false
+let tocPendingEnd: EventListener | null = null
 
 function setActiveLink(id: string | null) {
   const tocList = document.getElementById('toc-links-list')
   if (!tocList)
     return
 
-  tocList.querySelectorAll('a.toc-active').forEach(a => a.classList.remove('toc-active'))
-
   if (!id) {
+    tocList.querySelectorAll('a.toc-active').forEach(a => a.classList.remove('toc-active'))
     lastActiveLink = null
     return
   }
 
   const link = tocList.querySelector(`a[href="#${CSS.escape(id)}"]`)
-  if (link && link !== lastActiveLink) {
+  // 只清除「非当前」的高亮。这里若先把全部 toc-active 清掉、再按「id 是否变化」
+  // 决定是否加类，那么在同一个标题上停留时每次滚动都会擦掉高亮且不再恢复
+  // （实测高亮只在切换标题的瞬间闪现一次）。
+  tocList.querySelectorAll('a.toc-active').forEach((a) => {
+    if (a !== link)
+      a.classList.remove('toc-active')
+  })
+
+  if (link) {
     link.classList.add('toc-active')
     const reducedMotion = document.documentElement.classList.contains('reduce-motion')
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (is2xl.matches) {
+    if (is2xl.matches && link !== lastActiveLink) {
       link.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'nearest' })
     }
     lastActiveLink = link
@@ -96,19 +105,15 @@ function setActiveLink(id: string | null) {
 }
 
 function scrollToActiveLinkFallback() {
-  if (visibleHeadings.size === 0) {
-    ticking = false
-    return
-  }
+  // 取「已越过激活线」的最后一个标题。不能要求标题落在某个窄带内：标题之间的
+  // 正文里没有标题，窄带判定会把高亮清空（实测 96% 的滚动位置没有任何高亮）。
   const allHeadings = Array.from(document.querySelectorAll('h2[id], h3[id], h4[id]'))
-  let firstVisible: string | undefined
+  let current: string | undefined = allHeadings[0]?.id
   for (const h of allHeadings) {
-    if (visibleHeadings.has(h.id)) {
-      firstVisible = h.id
-      break
-    }
+    if (h.getBoundingClientRect().top <= ACTIVE_LINE)
+      current = h.id
   }
-  setActiveLink(firstVisible ?? null)
+  setActiveLink(current ?? null)
   ticking = false
 }
 
@@ -119,33 +124,6 @@ function handleScroll() {
   }
 }
 
-function setupFallbackObserver() {
-  const headings = document.querySelectorAll('h2[id], h3[id], h4[id]')
-  if (headings.length === 0)
-    return
-
-  fallbackObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        visibleHeadings.add(entry.target.id)
-      }
-      else {
-        visibleHeadings.delete(entry.target.id)
-      }
-    })
-
-    if (!ticking) {
-      window.requestAnimationFrame(scrollToActiveLinkFallback)
-      ticking = true
-    }
-  }, {
-    rootMargin: '-80px 0px -60% 0px',
-    threshold: 0,
-  })
-
-  headings.forEach(h => fallbackObserver?.observe(h))
-}
-
 function setupAutoScroll() {
   ticking = false
   lastActiveLink = null
@@ -154,15 +132,12 @@ function setupAutoScroll() {
   if (!tocList)
     return
 
-  setupFallbackObserver()
+  scrollToActiveLinkFallback()
   document.addEventListener('scroll', handleScroll, { passive: true })
 }
 
 function cleanupAutoScroll() {
   document.removeEventListener('scroll', handleScroll)
-  fallbackObserver?.disconnect()
-  fallbackObserver = null
-  visibleHeadings.clear()
   lastActiveLink = null
 }
 
@@ -174,6 +149,7 @@ function setupTOCAccordion() {
     return
 
   tocContainer.classList.remove('toc-hidden')
+  tocCollapsed = false
   tocContent.style.display = ''
   tocContent.style.transform = ''
   tocContent.style.opacity = ''
@@ -198,6 +174,11 @@ function cleanupTOCAccordion() {
   if (container) {
     container.classList.remove('toc-hidden')
   }
+  tocCollapsed = false
+  if (tocPendingEnd && content) {
+    content.removeEventListener('transitionend', tocPendingEnd)
+    tocPendingEnd = null
+  }
 }
 
 function toggleTOC() {
@@ -206,9 +187,16 @@ function toggleTOC() {
   if (!container || !content)
     return
 
-  const isCollapsed = container.classList.contains('toc-hidden')
+  // 用显式状态而不是 class 判定：toc-hidden 要等收起动画结束才加上，
+  // 动画期间连点两次会读到同一个旧值、两次都走「收起」分支
+  // （实测快速双击后标题栏保持折叠）。切换前先取消上一段动画的回调。
+  if (tocPendingEnd) {
+    content.removeEventListener('transitionend', tocPendingEnd)
+    tocPendingEnd = null
+  }
+  tocCollapsed = !tocCollapsed
 
-  if (isCollapsed) {
+  if (!tocCollapsed) {
     container.classList.remove('toc-hidden')
     content.style.display = ''
     content.style.transformOrigin = 'top center'
@@ -218,20 +206,23 @@ function toggleTOC() {
     content.style.transition = 'transform 0.25s ease-out, opacity 0.2s ease-out'
     content.style.transform = 'scaleY(1)'
     content.style.opacity = '1'
-    content.addEventListener('transitionend', function onExpandEnd() {
+    const onExpandEnd: EventListener = () => {
       content.style.transition = ''
       content.style.transform = ''
       content.style.transformOrigin = ''
       content.style.opacity = ''
       content.removeEventListener('transitionend', onExpandEnd)
-    })
+      tocPendingEnd = null
+    }
+    tocPendingEnd = onExpandEnd
+    content.addEventListener('transitionend', onExpandEnd)
   }
   else {
     content.style.transition = 'transform 0.2s ease-in, opacity 0.15s ease-in'
     content.style.transformOrigin = 'top center'
     content.style.transform = 'scaleY(0)'
     content.style.opacity = '0'
-    content.addEventListener('transitionend', function onCollapseEnd() {
+    const onCollapseEnd: EventListener = () => {
       container.classList.add('toc-hidden')
       content.style.display = 'none'
       content.style.transition = ''
@@ -239,7 +230,10 @@ function toggleTOC() {
       content.style.transformOrigin = ''
       content.style.opacity = ''
       content.removeEventListener('transitionend', onCollapseEnd)
-    })
+      tocPendingEnd = null
+    }
+    tocPendingEnd = onCollapseEnd
+    content.addEventListener('transitionend', onCollapseEnd)
   }
 }
 
