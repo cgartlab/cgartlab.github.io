@@ -3,6 +3,8 @@ import 'lite-youtube-embed/src/lite-yt-embed.css'
 ---
 
 <script>
+import { ui } from '../../i18n/ui'
+
 // Load YouTube embed script
 async function setupYouTubeEmbeds() {
   const youtube = document.querySelectorAll('lite-youtube')
@@ -124,6 +126,18 @@ function updateEmbedTheme() {
 }
 
 // 画廊增强：相册下方指示点 + 左右箭头、鼠标拖拽
+type GalleryLocale = keyof typeof ui
+function galleryLocale(): GalleryLocale {
+  const raw = (document.documentElement.lang || 'zh').toLowerCase()
+  if (raw.startsWith('en')) {
+    return 'en'
+  }
+  if (raw === 'zh-tw' || raw === 'zh-hk' || raw === 'zh-hant') {
+    return 'zh-tw'
+  }
+  return 'zh'
+}
+
 const galleryDrag = new WeakMap<HTMLElement, { down: boolean, startX: number, startScroll: number }>()
 const galleryUpdaters = new Set<() => void>()
 const galleryObservers = new Set<ResizeObserver>()
@@ -132,6 +146,7 @@ function setupGalleries() {
   const containers = document.querySelectorAll<HTMLElement>('.gallery-container:not([data-gallery-ready])')
   containers.forEach((container) => {
     container.dataset.galleryReady = '1'
+    const L = ui[galleryLocale()]
 
     const shell = document.createElement('div')
     shell.className = 'gallery-shell'
@@ -141,18 +156,18 @@ function setupGalleries() {
     const nav = document.createElement('div')
     nav.className = 'gallery-nav'
     nav.setAttribute('role', 'group')
-    nav.setAttribute('aria-label', '相册导航')
+    nav.setAttribute('aria-label', L.galleryNav)
 
     const prev = document.createElement('button')
     prev.type = 'button'
     prev.className = 'gallery-arrow gallery-arrow-prev'
-    prev.setAttribute('aria-label', '上一张')
+    prev.setAttribute('aria-label', L.galleryPrev)
     prev.textContent = '‹'
 
     const next = document.createElement('button')
     next.type = 'button'
     next.className = 'gallery-arrow gallery-arrow-next'
-    next.setAttribute('aria-label', '下一张')
+    next.setAttribute('aria-label', L.galleryNext)
     next.textContent = '›'
 
     const dots = document.createElement('div')
@@ -194,7 +209,7 @@ function setupGalleries() {
       const dot = document.createElement('button')
       dot.type = 'button'
       dot.className = 'gallery-dot'
-      dot.setAttribute('aria-label', `第 ${i + 1} 张，共 ${total} 张`)
+      dot.setAttribute('aria-label', L.galleryImage.replace('{i}', String(i + 1)).replace('{n}', String(total)))
       dot.addEventListener('click', () => {
         scrollToItem(i)
       })

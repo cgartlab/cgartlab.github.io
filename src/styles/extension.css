@@ -381,18 +381,19 @@ details[open] summary::before {
 	width: 0.5rem;
 	height: 0.5rem;
 	border-radius: 9999px;
-	background: oklch(var(--un-preset-theme-colors-secondary) / 0.25);
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.7);
 	transition: width 150ms, background-color 150ms;
 }
 .gallery-dot:hover::before {
-	background: oklch(var(--un-preset-theme-colors-secondary) / 0.45);
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.85);
 }
 .gallery-dot.is-active::before {
 	width: 1rem;
 	background: oklch(var(--un-preset-theme-colors-primary));
 }
 @media (pointer: coarse), (max-width: 640px) {
-	.gallery-arrow {
+	.gallery-arrow,
+	.gallery-dot {
 		width: 2.75rem;
 		height: 2.75rem;
 	}
