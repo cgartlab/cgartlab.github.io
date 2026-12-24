@@ -29,6 +29,10 @@
 	font-size: 1.75rem;
 	line-height: 1.15;
 	font-weight: 700;
+	/* 中文标题只在空格处换行（「审美提升 025/999」保持一行，副题另起一行）；超长单词才兜底断开 */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
 }
 @media (min-width: 1024px) {
 	.heti .post-title {
