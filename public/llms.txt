@@ -4,36 +4,36 @@
 
 ## 近期文章
 
+- [审美提升 032/999 包装问题](https://cgartlab.com/posts/shenmei-032/): 上周讲座结束后有个学生问我：师兄，我来到大学，感觉学的这个数字媒体艺术专业，不知道以后能做什么？现在学它有什么用？
+- [审美提升 031/999 幼年大佬](https://cgartlab.com/posts/shenmei-031/): 最近又出来一个新词叫“大佬幼年体”，在我看来这个概念，是人们希望自己也能够发挥本应有的潜力，也能成为“大佬”。
+- [审美提升 030/999 预测机器](https://cgartlab.com/posts/shenmei-030/): 为什么有的内容你不会轻易划走？
 - [收藏只是搬运，记录才是长进 - No.27](https://cgartlab.com/posts/column-27/): 收藏只是搬运，记录才是长进。收藏的东西不跟你走，写下来的判断才跟你走。从怎么换问题、怎么拆、怎么验证能不能换钱，讲到知识管理到底是什么、有哪四个特征。
 - [给博客换上 Obsidian 同款图表引擎](https://cgartlab.com/posts/obsidian-pele-diagrams/): 博客的图表渲染这次和 Obsidian 全面对齐：换上 Obsidian 1.15 同款的开源图表引擎 Pele，构建时只留原文、进入视口再渲染、样式跟随明暗主题。本文记录完整迁移思路，用二十种常用图表做全套实时演示，并附一份按问题挑图的小指南。
-- [审美提升 025/999 祛魅热点](https://cgartlab.com/posts/shenmei-025/): 任何创作领域，新手跟风蹭热点的行为，其实是内容匮乏，不知道发啥的表现。
+- [审美提升 029/999 量化浪潮](https://cgartlab.com/posts/shenmei-029/): 在做这个系列的时候，是能明显感觉到大众审美变化的。
+- [审美提升 027/999 为谁署名](https://cgartlab.com/posts/shenmei-027/): AI 已经能一键生成所有大师的风格了，审美提升还会是门槛吗？
+- [审美提升 028/999 见大客户](https://cgartlab.com/posts/shenmei-028/): 今天刷到一个 UDL 工作室的访谈视频，他们就在北京 798。
+- [审美提升 026/999 意义投射](https://cgartlab.com/posts/shenmei-026/): 今天看到一个新词儿，叫意义投射半径。
 - [审美提升 024/999 智能涌现](https://cgartlab.com/posts/shenmei-024/): 为什么大模型运行本质只是在不断预测下一个词，但是会让人觉得它有智能？
+- [审美提升 025/999 祛魅热点](https://cgartlab.com/posts/shenmei-025/): 任何创作领域，新手跟风蹭热点的行为，其实是内容匮乏，不知道发啥的表现。
 - [审美提升 022/999 永远的哈迷](https://cgartlab.com/posts/shenmei-022/): 记得我是从小学四年级开始看哈利波特。
 - [审美提升 023/999 轴在虚空](https://cgartlab.com/posts/shenmei-023/): 手磨咖啡的时候，遇到硬豆子，直觉上会认为摇动手柄的那只手一直持续在动，更累，但实际上是握紧磨豆机的那只手更累。
-- [审美提升 021/999 纯粹的利他](https://cgartlab.com/posts/shenmei-021/): 最近我在想，在内容创作领域，一个真正健康的商业模式是否能用「纯粹利他」来实现？
-- [审美提升 020/999](https://cgartlab.com/posts/shenmei-020/): 从未想到有一天会再次回到大学还站上讲台 身处这个瞬息万变的时代，真不知道除了学习经验，还能再教给学生什么
+- [审美提升 021/999](https://cgartlab.com/posts/shenmei-021/): 最近我在想，在内容创作领域，一个真正健康的商业模式是否能用「纯粹利他」来实现？
+- [审美提升 020/999 拆解目标](https://cgartlab.com/posts/shenmei-020/): 从未想到有一天会再次回到大学还站上讲台
 - [审美提升 019/999](https://cgartlab.com/posts/shenmei-019/): 很多设计师都以为自己在做设计，但实际上他做的是电商。
-- [审美提升 018/999](https://cgartlab.com/posts/shenmei-018/): 最近发现，人们讨论起年龄真的很奇怪 比如同样是 50 岁，如果这个人还活着 经常会念叨，哎呀老了老了我都 50 了 但听…
+- [审美提升 018/999 年龄悖论](https://cgartlab.com/posts/shenmei-018/): 最近发现，人们讨论起年龄真的很奇怪
 - [审美提升 017/999](https://cgartlab.com/posts/shenmei-017/): 这期没有 AI 和数字科技，是去了一趟三星堆让我拍照的选题有了变化。
-- [审美提升 016/999](https://cgartlab.com/posts/shenmei-016/): 艺术的载体无非是影像，声音，文字 从十年前抖音出现开始 人们追逐越来越短的内容 这事儿不妨推向极致看看
-- [审美提升 015/999](https://cgartlab.com/posts/shenmei-015/): 昨天和老师聊到口罩之后来到大学期间 这一代年轻人的现状 震惊之余 我觉得这套作品蛮贴切的
-- [审美提升 014/999](https://cgartlab.com/posts/shenmei-014/): 收集好看的事物，保存有用的信息，起手源自贪婪 无论为何贪婪，起心源自恐惧，随后动念
-- [审美提升 013/999](https://cgartlab.com/posts/shenmei-013/): 这类乌托邦式的理想国如果作为设计，是极难实现的 但作为建筑概念艺术，不妨碍它很美 有多少人想要逃到这样的世外桃源呢？
-- [审美提升 012/999](https://cgartlab.com/posts/shenmei-012/): 昨天有私信问我，审美可以用 AI 提升吗？ 我认为是可以的，但只能提升，不能突破。
+- [审美提升 016/999](https://cgartlab.com/posts/shenmei-016/): 艺术的载体无非是影像，声音，文字
+- [审美提升 015/999](https://cgartlab.com/posts/shenmei-015/): 这是一个帮助你洗眼睛的审美提升系列
+- [审美提升 014/999](https://cgartlab.com/posts/shenmei-014/): 这是一个帮助你洗眼睛的审美提升系列
+- [审美提升 013/999](https://cgartlab.com/posts/shenmei-013/): 这是一个帮助你洗眼睛的审美提升系列
+- [审美提升 012/999](https://cgartlab.com/posts/shenmei-012/): 昨天有私信问我，审美可以用 AI 提升吗？
 - [审美提升 011/999](https://cgartlab.com/posts/shenmei-011/): 作品是艺术在梦境和现实之间来回翻译了一遍。
 - [审美提升 010/999](https://cgartlab.com/posts/shenmei-010/): 当我们讨论如何提升审美的时候，通常都会有一个建议动作是，多看好的作品。
-- [设计师工作难找，是 AI 太强还是你的作品集过时了 - No.26](https://cgartlab.com/posts/column-26/): 工作难找，但别把力气花在抱怨大环境上。设计师真正能控的是作品集——它不该是躺着不动的 PDF，而是一个会持续更新的活网站。从雇主视角讲清楚：为什么活的站点比静态作品集更能证明你能解决什么。
-- [你不知道的 AI 优雅食用指南（二）：先管好数据，再谈提示词](https://cgartlab.com/posts/ai-guide-data-first/): 从 Notion 丢数据的经历出发，讲清 AI 时代的数据主权、平台数据导出、法律可携带权与本地 Agent 数据管理。
-- [苹果产品那些不够颠覆，却被狠狠学习的细节 - No.25](https://cgartlab.com/posts/column-25/): Apple 那些没被发布会当重点讲的招数，反而被全行业学了十几年。分四组拆开看，它们都不发明新东西，只把已有的事定成一个不用再解释的默认值。
-- [阅读，思考，写作，哪个更重要？-No.24](https://cgartlab.com/posts/weekly-24/): 写作远比读书思考更重要——不是终点，是入口。从高中抄改句子、泰国导师的「写念头」、到下载与愿望的比喻，三个亲历说清这件事。
-- [设计中的通杀概念 - No.23](https://cgartlab.com/posts/weekly-23/): 设计里的「黑话」和「通杀概念」不是一回事。本期从一个图层叠加模式说起，聊清为什么理解底层概念能跨细分领域、而且长期有复利。另附写作流程迁入知识库、Quill 0.7.0 更新，和三个值得慢慢看的站点。
-- [人人可用的互联网基础设施 - No.22](https://cgartlab.com/posts/weekly-22/): 从消费到创造，普通人也能用一堆免费服务搭起自己的网站。聊聊为什么现在正是入场的好时机。
-- [为什么没感觉到 AI 让你变快？- No.21](https://cgartlab.com/posts/weekly-21/): 用了几年 AI 并没感觉效率提升？本期从知识储备、耐心和任务拆解三处说清这件事，另附 EDIC 新版本、八个新仓库和三个值得一试的小工具。
-- [文字内容创作的形式 - No.20](https://cgartlab.com/posts/weekly-20/): 本期聊聊文字内容创作的三种形式：纸笔、键盘、语音输入分别适合记录什么、输出什么；也分享一套“口述 + AI 整理”的写作工作流。
-- [《奥德赛》，客制化 Agent，以及那些真正解决麻烦的 Skill · No.19](https://cgartlab.com/posts/weekly-19/): 本期从「专栏」升级为「专栏」，整理了五个沉淀的定制化 Agent Skill——从日程管理到投资分析；提出利用 AI 放大效率的四步方法论；并推荐 Tolaria、Rime 等值得关注的工具。
-- [你不知道的 AI 优雅食用指南（一）：慢一点比较快](https://cgartlab.com/posts/ai-guide-slow-is-fast/): 面对 AI，我们和长辈其实没什么两样——都习惯了执行规则，却从未学习设计规则。从「规则执行者」到「规则设计师」，慢一点，才能真正用好 AI。
-- [我的上帝模式，一名设计师创作环境的演变](https://cgartlab.com/posts/designer-creative-environment-evolution/): 从业十二年的动态视觉设计师，回顾从新手村到自由职业的创作环境演变历程。从最初的耳机刚需、Hi-Fi 探索，到音箱回归与桌面秩序重建，分享「什么更重要、什么最重要、是否具有长期价值」的三板斧方法论——分享给每一位正在打造自己创作角落的人。
-- [自动给文章术语加百科链接，这个方案一分钟搞定](https://cgartlab.com/posts/auto-glossary-term-linking/): 自动为技术文章内的术语生成百科链接，提升阅读体验。本文用小学生都能听懂的语言讲原理，记录基于 Astro 的 remark/rehype 插件实现过程。适合博客开发者和技术写作者。
+- [审美提升 009/999 Wispher of God](https://cgartlab.com/posts/shenmei-009/): 创作中所谓去除“AI 味”其实是一个伪命题。
+- [审美提升 007/999 流光金鱼](https://cgartlab.com/posts/shenmei-007/): 所有鱼类和植物的难点是尾巴和花瓣，其实都是这种柔软的、轻薄的组织结构。
+- [审美提升 008/999](https://cgartlab.com/posts/shenmei-008/): 做出这种艺术影像只需十秒，其提示词只是尽可能的客观描述，真正的提示词其实是从出生写到现在的：
+- [审美提升 006/999 探讨生命](https://cgartlab.com/posts/shenmei-006/): 一组超现实肖像作品，探讨生命的主题
+- [审美提升 005/999](https://cgartlab.com/posts/shenmei-005/): 这是一个帮助你洗眼睛的系列
 
 ## English Articles
 
