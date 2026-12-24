@@ -260,28 +260,152 @@ details[open] summary::before {
 	display: flex;
 	gap: 1rem;
 	overflow-x: auto;
+	overflow-y: hidden;
 	scrollbar-width: none;
 	-ms-overflow-style: none;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	cursor: grab;
+	/* 每项高度各自按图片比例决定，避免被拉伸对齐 */
+	align-items: flex-start;
 }
 .gallery-container .gallery-item {
 	margin-top: 0;
 	margin-bottom: 0;
-	max-width: 80%;
-	flex-shrink: 0;
-}
-@media (min-width: 1024px) {
-	.gallery-container .gallery-item {
-		max-width: 70%;
-	}
+	/* 选中的一张占满视口宽度并居中，图片完整显示 */
+	flex: 0 0 100%;
+	max-width: 100%;
+	display: flex;
+	justify-content: center;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
 }
 .gallery-container .gallery-item img {
+	max-width: 100%;
+	/* 限制在一屏内：整张图 + 下方控制条同时可见，超长竖图等比缩小 */
+	max-height: calc(100vh - 7.5rem);
+	max-height: calc(100svh - 7.5rem);
+	width: auto;
+	height: auto;
 	border-radius: 0.5rem;
+	-webkit-user-drag: none;
+	user-select: none;
 }
 :is(h1, h2, h3, h4, h5, h6, .gallery-container) + .gallery-container {
 	margin-top: 1rem;
 }
 .gallery-container:has(+ .gallery-container) {
 	margin-bottom: 1rem;
+}
+
+/* Gallery shell：相册 + 下方指示点与左右箭头（由 MediaEmbed.astro 在运行时包裹） */
+.gallery-shell {
+	position: relative;
+	margin-top: 1.5rem;
+	margin-bottom: 1.5rem;
+}
+.gallery-shell .gallery-container {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+.gallery-container.is-dragging {
+	scroll-snap-type: none;
+	cursor: grabbing;
+}
+/* 未完全露出的图片在视口边缘做渐隐，而不是硬切 */
+.gallery-shell .gallery-container.fade-right {
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+.gallery-shell .gallery-container.fade-left {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 3rem);
+	mask-image: linear-gradient(to right, transparent, #000 3rem);
+}
+.gallery-shell .gallery-container.fade-left.fade-right {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+.gallery-nav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+.gallery-arrow {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: none;
+	border-radius: 9999px;
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.12);
+	color: oklch(var(--un-preset-theme-colors-primary));
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: opacity 150ms, background-color 150ms;
+}
+.gallery-arrow:hover {
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.24);
+}
+.gallery-arrow[disabled] {
+	opacity: 0.3;
+	pointer-events: none;
+}
+.gallery-dots {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+}
+.gallery-dot {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+.gallery-dot::before {
+	content: "";
+	display: block;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 9999px;
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.25);
+	transition: width 150ms, background-color 150ms;
+}
+.gallery-dot:hover::before {
+	background: oklch(var(--un-preset-theme-colors-secondary) / 0.45);
+}
+.gallery-dot.is-active::before {
+	width: 1rem;
+	background: oklch(var(--un-preset-theme-colors-primary));
+}
+@media (pointer: coarse), (max-width: 640px) {
+	.gallery-arrow {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}
+html.reduce-motion .gallery-arrow,
+html.reduce-motion .gallery-dot::before {
+	transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.gallery-arrow,
+	.gallery-dot::before {
+		transition: none;
+	}
 }
 
 /* Medium Embed */
