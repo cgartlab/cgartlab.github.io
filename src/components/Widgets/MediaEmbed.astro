@@ -126,6 +126,7 @@ function updateEmbedTheme() {
 // 画廊增强：相册下方指示点 + 左右箭头、鼠标拖拽
 const galleryDrag = new WeakMap<HTMLElement, { down: boolean, startX: number, startScroll: number }>()
 const galleryUpdaters = new Set<() => void>()
+const galleryObservers = new Set<ResizeObserver>()
 
 function setupGalleries() {
   const containers = document.querySelectorAll<HTMLElement>('.gallery-container:not([data-gallery-ready])')
@@ -262,6 +263,20 @@ function setupGalleries() {
     })
     container.addEventListener('scroll', update, { passive: true })
 
+    // 客户端路由跳转时 astro:page-load 在布局稳定前触发，scrollWidth 可能暂时等于
+    // clientWidth（图片未加载、flex 布局未展开），“下一张”会被误判为到底而禁用。
+    // 布局稳定后必须重新测量：ResizeObserver（容器尺寸 0→实际高度时触发）+ 图片
+    // load 事件 + 双 rAF 三路兜底。
+    const observer = new ResizeObserver(() => update())
+    observer.observe(container)
+    galleryObservers.add(observer)
+    container.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener('load', update, { once: true, passive: true })
+      }
+    })
+    requestAnimationFrame(() => requestAnimationFrame(update))
+
     // 鼠标拖拽（触屏用原生滚动）
     container.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) {
@@ -317,6 +332,8 @@ function cleanupMediaEmbedsAndListeners() {
   }
   window.removeEventListener('resize', handleGalleryResize)
   galleryUpdaters.clear()
+  galleryObservers.forEach((observer) => observer.disconnect())
+  galleryObservers.clear()
 }
 
 document.addEventListener('astro:page-load', setupMediaEmbedsAndListeners)
