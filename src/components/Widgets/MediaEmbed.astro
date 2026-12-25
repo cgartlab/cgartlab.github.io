@@ -142,11 +142,17 @@ const galleryDrag = new WeakMap<HTMLElement, { down: boolean, startX: number, st
 const galleryUpdaters = new Set<() => void>()
 const galleryObservers = new Set<ResizeObserver>()
 
+const CHEVRON_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>'
+const CHEVRON_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>'
+
 function setupGalleries() {
   const containers = document.querySelectorAll<HTMLElement>('.gallery-container:not([data-gallery-ready])')
   containers.forEach((container) => {
     container.dataset.galleryReady = '1'
     const L = ui[galleryLocale()]
+
+    const items = () => Array.from(container.querySelectorAll<HTMLElement>('.gallery-item'))
+    const total = items().length
 
     const shell = document.createElement('div')
     shell.className = 'gallery-shell'
@@ -162,21 +168,27 @@ function setupGalleries() {
     prev.type = 'button'
     prev.className = 'gallery-arrow gallery-arrow-prev'
     prev.setAttribute('aria-label', L.galleryPrev)
-    prev.textContent = '‹'
+    prev.innerHTML = CHEVRON_PREV
 
     const next = document.createElement('button')
     next.type = 'button'
     next.className = 'gallery-arrow gallery-arrow-next'
     next.setAttribute('aria-label', L.galleryNext)
-    next.textContent = '›'
+    next.innerHTML = CHEVRON_NEXT
 
     const dots = document.createElement('div')
     dots.className = 'gallery-dots'
 
-    nav.append(prev, dots, next)
+    // 触屏/窄屏用「3 / 8」计数（点阵在触控下目标过小且会换行），桌面用点阵
+    const count = document.createElement('span')
+    count.className = 'gallery-count'
+    count.setAttribute('role', 'status')
+    count.setAttribute('aria-live', 'polite')
+    count.textContent = `1 / ${total}`
+
+    nav.append(prev, dots, count, next)
     shell.appendChild(nav)
 
-    const items = () => Array.from(container.querySelectorAll<HTMLElement>('.gallery-item'))
     const scrollBehavior = () =>
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -204,7 +216,6 @@ function setupGalleries() {
       return { index: best, total: list.length }
     }
 
-    const total = items().length
     const dotEls = items().map((_, i) => {
       const dot = document.createElement('button')
       dot.type = 'button'
@@ -219,6 +230,8 @@ function setupGalleries() {
 
     const update = () => {
       const { index } = currentIndex()
+      count.textContent = `${index + 1} / ${total}`
+      count.setAttribute('aria-label', L.galleryImage.replace('{i}', String(index + 1)).replace('{n}', String(total)))
       dotEls.forEach((dot, i) => {
         dot.classList.toggle('is-active', i === index)
         if (i === index) {
@@ -266,14 +279,20 @@ function setupGalleries() {
 
     prev.addEventListener('click', () => container.scrollBy({ left: -step(), behavior: scrollBehavior() }))
     next.addEventListener('click', () => container.scrollBy({ left: step(), behavior: scrollBehavior() }))
-    dots.addEventListener('keydown', (e) => {
+    nav.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
         return
       }
       e.preventDefault()
       const { index } = currentIndex()
       const target = Math.max(0, Math.min(total - 1, index + (e.key === 'ArrowRight' ? 1 : -1)))
-      dotEls[target]?.focus()
+      // 触屏下点阵隐藏，焦点交给对应箭头
+      const indicator = dotEls[target]
+      let focusTarget: HTMLElement = target < index ? prev : next
+      if (indicator && indicator.offsetParent !== null) {
+        focusTarget = indicator
+      }
+      focusTarget.focus()
       scrollToItem(target)
     })
     container.addEventListener('scroll', update, { passive: true })
