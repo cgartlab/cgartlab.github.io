@@ -1,0 +1,27 @@
+---
+import ShenmeiGallery from '@/components/ShenmeiGallery.astro'
+import { allLocales } from '@/config'
+import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
+import { ui } from '@/i18n/ui'
+import Layout from '@/layouts/Layout.astro'
+import { getShenmeiPosts } from '@/utils/content'
+
+export async function getStaticPaths() {
+  return allLocales.map(lang => ({
+    params: { lang: getLangRouteParam(lang) },
+  }))
+}
+
+const currentLang = getLangFromLocale(Astro.currentLocale)
+const posts = await getShenmeiPosts(currentLang)
+const pageTitle = ui[currentLang].seriesTitle
+---
+
+<Layout postTitle={pageTitle}>
+  <!-- Decorative Line -->
+  <div class="uno-decorative-line" />
+
+  <div class="mt-6 lg:mt-10.5">
+    <ShenmeiGallery posts={posts} lang={currentLang} />
+  </div>
+</Layout>
