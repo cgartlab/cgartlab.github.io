@@ -898,6 +898,16 @@ html.dark pre.mermaid {
 		transition: none;
 	}
 }
+/* 移动端 FAB 与底部抽屉的 reduce-motion 降级 */
+@media (max-width: 1023.98px) {
+	html.reduce-motion #toc-container,
+	html.reduce-motion #toc-container.is-open {
+		transition: none;
+	}
+	html.reduce-motion #toc-fab {
+		transition: none;
+	}
+}
 
 #toc-links-list {
 	margin-bottom: 0.625rem;
