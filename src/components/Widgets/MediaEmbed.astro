@@ -247,25 +247,29 @@ function setupGalleries() {
       prev.disabled = atStart
       next.disabled = atEnd
 
-      // 只在真的有图片被容器边缘裁切时渐隐（拖动/滑动过程中）；静止时图片完整显示
+      // 边缘渐隐：羽化长度随「被裁切多少」连续变化，交给 CSS 变量 + transition 淡入淡出。
+      // 不用切类 —— mask-image 的值不可插值，切类必然是瞬间跳变。
       const cRect = container.getBoundingClientRect()
-      let fadeLeft = false
-      let fadeRight = false
+      const FADE_MAX = 48 // px，满羽化长度（与 --fade-* 的上限一致）
+      let overLeft = 0
+      let overRight = 0
       let visibleHeight = 0
       items().forEach((item) => {
         const r = item.getBoundingClientRect()
-        if (r.left < cRect.left - 1 && r.right > cRect.left + 1) {
-          fadeLeft = true
+        // 左边缘被裁掉的部分：内容伸到容器左侧之外多少
+        if (r.left < cRect.left) {
+          overLeft = Math.max(overLeft, Math.min(cRect.left - r.left, FADE_MAX))
         }
-        if (r.left < cRect.right - 1 && r.right > cRect.right + 1) {
-          fadeRight = true
+        // 右边缘被裁掉的部分
+        if (r.right > cRect.right) {
+          overRight = Math.max(overRight, Math.min(r.right - cRect.right, FADE_MAX))
         }
         if (r.right > cRect.left + 1 && r.left < cRect.right - 1) {
           visibleHeight = Math.max(visibleHeight, item.offsetHeight)
         }
       })
-      container.classList.toggle('fade-left', fadeLeft)
-      container.classList.toggle('fade-right', fadeRight)
+      container.style.setProperty('--fade-l', `${overLeft}px`)
+      container.style.setProperty('--fade-r', `${overRight}px`)
       // 容器高度跟随当前（或滑动中可见的）图片，控制条始终紧贴图片下方
       if (visibleHeight > 0) {
         container.style.height = `${visibleHeight}px`

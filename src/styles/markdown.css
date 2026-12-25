@@ -5,35 +5,16 @@
  */
 
 /* Global Styles */
-/* 纯文本阅读列收窄到 34rem（≈544px，1440 视口下约 39 汉字 / 英文 70ch）。
-   图片、表格、相册仍占满正文宽度——地图要全宽，路线说明要窄栏。
+/* 统一阅读列：34rem（≈544px，1440 视口下约 39 汉字 / 英文 70ch）。
+   直接设在容器上，正文、图片、表格、相册、代码块一律继承同一列宽，
+   混排页不会出现「文字窄、图片宽」的两套栅格。
    不居中（margin-inline:auto 会让标题与正文左边缘错位），左边缘统一。 */
-#post-content
-	> :where(
-		p,
-		ul,
-		ol,
-		blockquote,
-		h1,
-		h2,
-		h3,
-		h4,
-		h5,
-		h6,
-		hr,
-		details,
-		summary,
-	.code-block-wrapper
-	) {
+.heti > .relative,
+.heti > #post-date,
+.heti > #post-content {
 	max-width: 34rem;
 }
-/* 日期与 TOC 是 #post-content 的兄弟节点（同在 article.heti 内），
-   一起收窄以与正文左对齐。2xl 起 TOC 变成固定侧栏，不再收窄。
-   标题（display type）例外：保持正文原宽，收窄会把中文长标题挤成
-   三行并留下「- 下篇」这样的孤字行；display 比 body 宽是编辑设计常规。 */
-.heti > #post-date {
-	max-width: 34rem;
-}
+/* 2xl 起 TOC 变成固定侧栏，不再收窄 */
 @media (max-width: 1535px) {
 	.heti > #toc-container {
 		max-width: 34rem;
