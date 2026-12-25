@@ -5,6 +5,21 @@
  */
 
 /* Global Styles */
+/* 统一阅读列：34rem（≈544px，1440 视口下约 39 汉字 / 英文 70ch）。
+   直接设在容器上，正文、图片、表格、相册、代码块一律继承同一列宽，
+   混排页不会出现「文字窄、图片宽」的两套栅格。
+   不居中（margin-inline:auto 会让标题与正文左边缘错位），左边缘统一。 */
+.heti > .relative,
+.heti > #post-date,
+.heti > #post-content {
+	max-width: 34rem;
+}
+/* 2xl 起 TOC 变成固定侧栏，不再收窄 */
+@media (max-width: 1535px) {
+	.heti > #toc-container {
+		max-width: 34rem;
+	}
+}
 .heti {
 	overflow-wrap: break-word;
 	line-height: 1.5;
@@ -42,61 +57,75 @@
 }
 
 /* Headings */
+/* 层级只用三个杠杆：字号、字重、上下留白。去掉装饰竖条——四个杠杆全开等于什么都突出。
+   间距用 rem 而非 em：em 会让 margin 随标题字号缩放（h2 曾得到 86.25px），
+   且必须保证「上边距 > 下边距」，否则标题会黏住下一段而不是领起它。 */
 .heti :where(h1, h2, h3, h4, h5, h6) {
 	font-family: var(--un-preset-theme-font-family-serif);
-	margin-bottom: 1.875rem;
-	margin-top: 3.75em;
 	scroll-margin-top: 5rem;
 	font-weight: 600;
-}
-.heti :where(h2, h3, h4, h5, h6)::before {
-	content: "";
-	display: inline-block;
-	/* 装饰条尺寸统一用 rem，与 uno-decorative-line 等保持一致（默认 root 下与 px 等价） */
-	width: 0.25rem;
-	height: 1em;
-	margin-right: 0.5rem;
-	background-color: color-mix(
-		in srgb,
-		oklch(var(--un-preset-theme-colors-highlight)) 60%,
-		transparent
-	);
-	vertical-align: middle;
-	border-radius: 0.0625rem;
-	flex-shrink: 0;
-	transform: translateY(-0.1875rem);
 }
 .heti :where(h1) {
 	font-size: 1.625rem;
 	line-height: 1.25;
 	color: oklch(var(--un-preset-theme-colors-primary));
+	margin-top: 2.5rem;
+	margin-bottom: 0.75rem;
 }
 .heti :where(h2) {
 	font-size: 1.4375rem;
 	line-height: 1.3;
 	color: oklch(var(--un-preset-theme-colors-primary));
+	margin-top: 2.5rem;
+	margin-bottom: 0.75rem;
 }
 .heti :where(h3) {
 	font-size: 1.25rem;
 	line-height: 1.35;
+	margin-top: 1.75rem;
+	margin-bottom: 0.625rem;
 }
 .heti :where(h4) {
 	font-size: 1rem;
 	line-height: 1.4;
+	margin-top: 1.5rem;
+	margin-bottom: 0.5rem;
 }
 .heti :where(h5) {
-	font-size: 0.9375rem;
-	line-height: 1.35;
+	/* 与正文同字号，靠字重与上方留白区分（15px 与 h4 的 16px 差 1px，视觉上分不出来） */
+	font-size: 0.875rem;
+	line-height: 1.4;
+	margin-top: 1.25rem;
+	margin-bottom: 0.5rem;
 }
 .heti :where(h6) {
-	font-weight: 400;
 	font-size: 0.8125rem;
 	line-height: 1.4;
+	margin-top: 1.25rem;
+	margin-bottom: 0.5rem;
 }
 .heti :where(h1, h2, h3) {
 	text-wrap: balance;
 	/* 各 heading 已有显式 line-height（h1/h2/h3 分别为 1.25/1.3/1.35），
 	   此处只补 text-wrap，不设 line-height 以免覆盖（:where 零特异度按源序后者胜） */
+}
+/* 桌面端留白更充裕 */
+@media (min-width: 1024px) {
+	.heti :where(h1, h2) {
+		margin-top: 3.5rem;
+		margin-bottom: 1rem;
+	}
+	.heti :where(h3) {
+		margin-top: 2.5rem;
+		margin-bottom: 0.75rem;
+	}
+	.heti :where(h4) {
+		margin-top: 2rem;
+		margin-bottom: 0.625rem;
+	}
+	.heti :where(h5, h6) {
+		margin-top: 1.75rem;
+	}
 }
 @media (min-width: 1024px) {
 	.heti :where(h1, h2, h3):is(:lang(zh), :lang(ja), :lang(ko)) {
@@ -104,8 +133,17 @@
 		letter-spacing: 0.05em;
 	}
 }
+/* 连续标题收紧上方留白，但仍明显大于下边距（28px vs 12px / 24px vs 10px） */
 .heti :where(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
-	margin-top: 1.5rem;
+	margin-top: 1.25rem;
+}
+@media (min-width: 1024px) {
+	.heti :where(h1 + h2, h2 + h3, h3 + h4) {
+		margin-top: 1.75rem;
+	}
+	.heti :where(h4 + h5, h5 + h6) {
+		margin-top: 1.5rem;
+	}
 }
 
 /* Paragraphs */
@@ -114,13 +152,16 @@
 	text-wrap: pretty;
 	line-height: 1.8;
 }
+/* 中文段落不再两端对齐：窄栏 + 中英混排（RAID / Obsidian / DDNS-GO）时
+   justify 会把词间距拉得极不均匀，左对齐让 rag 自然（原文 Paragraph typesetting 结论）。
+   用 start 而非 left，兼容将来的 RTL 语言。 */
 .heti
 	:where(p:not(.no-heti):not(.no-heti *)):is(
 		:lang(zh),
 		:lang(ja),
 		:lang(ko)
 	) {
-	text-align: justify;
+	text-align: start;
 }
 
 /* Links */
@@ -183,7 +224,7 @@
 	text-align: center;
 	/* 与行内代码同比例，保持「图注 < 正文」的层级（14px 正文 → 约 11.9px） */
 	font-size: 0.85em;
-	line-height: 1.4;
+	line-height: 1.6;
 	color: color-mix(
 		in srgb,
 		oklch(var(--un-preset-theme-colors-secondary)) 80%,
@@ -282,6 +323,7 @@ html.dark .heti pre span {
 .heti :where(blockquote) {
 	margin-top: 1.5rem;
 	margin-bottom: 1.5rem;
+	line-height: 1.8;
 	border-left-width: 4px;
 	border-left-style: solid;
 	border-color: color-mix(
@@ -390,6 +432,7 @@ html.dark .heti pre span {
 .heti :where(li) {
 	margin-top: 0.25em;
 	list-style-type: unset;
+	line-height: 1.8;
 }
 .heti :is(h1, h2, h3, h4, h5, h6, ul, ol) + :is(ul, ol) {
 	margin-top: 1rem;

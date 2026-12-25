@@ -101,14 +101,16 @@ async function getPublishedPosts(contentDir: string): Promise<PostMeta[]> {
       const filePath = path.join(contentDir, file)
       const content = await fs.readFile(filePath, 'utf-8')
 
-      const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/)
+      // 换行符必须兼容 CRLF：Obsidian / Windows 编辑过的文章会写成 \r\n，
+      // 只认 \n 会让整篇被静默跳过（表现为「已删除但仍在 Feed 中」的误报）。
+      const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
       if (!frontmatterMatch)
         continue
 
       const fmContent = frontmatterMatch[1]
       const frontmatter: PostFrontmatterPartial = {}
 
-      for (const line of fmContent.split('\n')) {
+      for (const line of fmContent.split(/\r?\n/)) {
         const colonIndex = line.indexOf(':')
         if (colonIndex === -1)
           continue

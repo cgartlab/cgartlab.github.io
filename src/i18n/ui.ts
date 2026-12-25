@@ -34,6 +34,10 @@ export const ui = {
       'If you notice a missing term, feel free to <a href="mailto:hello@cgartlab.com" rel="nofollow">suggest adding it</a>.',
     glossaryIntro:
       'Precise definition and understanding of concepts form the foundation of all meaningful learning and discussion. This glossary is built from that belief — it also reflects my own cognitive boundaries, areas of expertise, and interests. I hope you find it enjoyable and useful.',
+    seriesTitle: 'Aesthetic Upgrade',
+    seriesDesc:
+      'A daily visual feed: each entry pairs a set of hand-picked works with a short note on how I look at them. One new entry a day.',
+    seriesViewAll: 'Browse the series →',
     githubCard: {
       failedToLoad: 'Failed to load data',
       noDescription: 'No description',
@@ -88,6 +92,10 @@ export const ui = {
       '如果发现遗漏的术语，欢迎<a href="mailto:hello@cgartlab.com" rel="nofollow">反馈添加</a>。',
     glossaryIntro:
       '在一生的漫长学习和与他人讨论中，对概念的准确定义和理解无疑是建立一切的基本前提。此为制作这个页面和功能的出发点，另一方面它一定程度上也在反照出我自己的认知边界、擅长领域和兴趣爱好。愿你用的开心愉悦。',
+    seriesTitle: '审美提升系列',
+    seriesDesc:
+      '每天一组精选作品，配上我对这组作品的一点看法。一天一期，用来洗眼睛。',
+    seriesViewAll: '进入系列 →',
     githubCard: {
       failedToLoad: '加载失败',
       noDescription: '暂无描述',
@@ -142,6 +150,10 @@ export const ui = {
       '如果發現遺漏的術語，歡迎<a href="mailto:hello@cgartlab.com" rel="nofollow">反饋添加</a>。',
     glossaryIntro:
       '在一生的漫長學習與他人討論中，對概念的準確定義和理解無疑是建立一切的基本前提。此為製作這個頁面和功能的出發點，另一方面它一定程度上也在反照出我自己的認知邊界、擅長領域和興趣愛好。願你用的開心愉悅。',
+    seriesTitle: '審美提升系列',
+    seriesDesc:
+      '每天一組精選作品，配上我對這組作品的一點看法。一天一期，用來洗眼睛。',
+    seriesViewAll: '進入系列 →',
     githubCard: {
       failedToLoad: '載入失敗',
       noDescription: '暫無描述',

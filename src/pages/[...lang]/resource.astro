@@ -5,6 +5,7 @@ import { glossary } from '@/data/glossary'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
 import { ui } from '@/i18n/ui'
 import Layout from '@/layouts/Layout.astro'
+import { getShenmeiPosts } from '@/utils/content'
 
 export async function getStaticPaths() {
   return allLocales.map(lang => ({
@@ -16,6 +17,10 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const t = ui[currentLang]
 const termCount = glossary.length
 const glossaryUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}glossary/`
+// 审美提升系列：归资源页，不进文章列表。入口指向 /shenmei/ 缩略图墙。
+const shenmeiPosts = await getShenmeiPosts(currentLang)
+const seriesCount = shenmeiPosts.length
+const seriesUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}shenmei/`
 ---
 
 <Layout
@@ -31,6 +36,10 @@ const glossaryUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}g
   <div class="mt-6 lg:mt-10.5">
     <LinksList
       lang={currentLang}
+      seriesTitle={t.seriesTitle}
+      seriesDesc={seriesCount > 0 ? `${t.seriesDesc}（${seriesCount} 期）` : t.seriesDesc}
+      seriesUrl={seriesUrl}
+      seriesLinkText={t.seriesViewAll}
       glossaryTitle={t.glossaryTitle}
       glossaryDesc={t.glossaryDesc.replace('{n}', String(termCount))}
       glossaryUrl={glossaryUrl}

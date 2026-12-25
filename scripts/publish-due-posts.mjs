@@ -7,8 +7,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const SERIES_PREFIX = 'shenmei-' // 目标系列：abbrlink 前缀（审美提升）
+const SHENMEI_PREFIX = 'shenmei-' // 目标系列：abbrlink 前缀（审美提升）
 const POSTS_DIR = path.resolve('src/content/posts')
+// 审美提升系列在 posts/shenmei/ 子目录（2026-12-25 从 posts 根目录迁入，
+// 与 column/ 同一种组织方式：归资源页，不进文章列表）
+const SHENMEI_DIR = path.join(POSTS_DIR, 'shenmei')
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
@@ -30,11 +33,15 @@ function parseFrontmatter(text) {
 }
 
 const due = []
-for (const name of fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md')).sort()) {
-  const file = path.join(POSTS_DIR, name)
+// 扫 shenmei/ 子目录；同时兼容该目录尚未建立时的根目录（防止迁移途中漏发）
+const scanDirs = fs.existsSync(SHENMEI_DIR) ? [SHENMEI_DIR] : [POSTS_DIR]
+for (const name of scanDirs.flatMap((dir) =>
+  fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f)),
+).sort()) {
+  const file = name
   const text = fs.readFileSync(file, 'utf8')
   const fm = parseFrontmatter(text)
-  if (!fm || !fm.abbrlink?.startsWith(SERIES_PREFIX)) continue
+  if (!fm || !fm.abbrlink?.startsWith(SHENMEI_PREFIX)) continue
   if (fm.draft !== 'true') continue
   const published = fm.published?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1]
   if (!published || published > today) continue

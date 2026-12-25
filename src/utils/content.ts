@@ -147,7 +147,12 @@ async function _getRegularPosts(lang?: Language) {
 					tag.toLowerCase() === "专栏"
 					|| tag.toLowerCase() === "journal",
 			);
-		return !isColumn;
+		// 审美提升系列与专栏同理：归资源页，不进 /posts/ 列表与首页「最新发布」。
+		// 判据同样是「目录 或 标签」双保险，避免漏写标签时静默漏掉。
+		const isShenmei =
+			post.id.startsWith("shenmei/")
+			|| tags.some((tag) => tag === "审美提升");
+		return !isColumn && !isShenmei;
 	});
 }
 
@@ -286,6 +291,26 @@ async function _getColumnPosts(lang?: Language) {
 }
 
 export const getColumnPosts = memoize(_getColumnPosts);
+
+/**
+ * 获取所有审美提升系列文章
+ *
+ * 与 getColumnPosts() 同一套双判据：「文件在 shenmei/ 目录下」**或**「带审美提升标签」。
+ * 系列归资源页展示（/shenmei/），不进 /posts/ 列表与首页「最新发布」。
+ *
+ * @param lang 需要筛选的语言代码，默认为站点默认语言
+ * @returns 系列文章数组，按发布日期降序
+ */
+async function _getShenmeiPosts(lang?: Language) {
+	const posts = await getPosts(lang);
+	return posts.filter(
+		(post) =>
+			post.id.startsWith("shenmei/")
+			|| post.data.tags?.includes("审美提升"),
+	);
+}
+
+export const getShenmeiPosts = memoize(_getShenmeiPosts);
 
 /**
  * 获取包含多个标签中任意一个的所有文章（去重）
