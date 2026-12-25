@@ -147,7 +147,12 @@ async function _getRegularPosts(lang?: Language) {
 					tag.toLowerCase() === "专栏"
 					|| tag.toLowerCase() === "journal",
 			);
-		return !isColumn;
+		// 审美提升系列与专栏同理：归资源页，不进 /posts/ 列表与首页「最新发布」。
+		// 判据同样是「目录 或 标签」双保险，避免漏写标签时静默漏掉。
+		const isSeries =
+			post.id.startsWith("series/")
+			|| tags.some((tag) => tag === "审美提升");
+		return !isColumn && !isSeries;
 	});
 }
 

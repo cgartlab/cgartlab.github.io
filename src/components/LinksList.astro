@@ -5,6 +5,10 @@ import { getLangFromPath } from '@/i18n/lang'
 
 interface Props {
   lang?: string
+  seriesTitle?: string
+  seriesDesc?: string
+  seriesUrl?: string
+  seriesLinkText?: string
   glossaryTitle?: string
   glossaryDesc?: string
   glossaryUrl?: string
@@ -13,11 +17,26 @@ interface Props {
 
 const lang = Astro.props.lang || getLangFromPath(Astro.url.pathname)
 const categories = linksData[lang as keyof typeof linksData] || linksData.zh
-const { glossaryTitle, glossaryDesc, glossaryUrl, glossaryLinkText } = Astro.props
+const { seriesTitle, seriesDesc, seriesUrl, seriesLinkText, glossaryTitle, glossaryDesc, glossaryUrl, glossaryLinkText } = Astro.props
 ---
 
 
 <div class="links-container">
+  {
+    seriesTitle && (
+      <details class="links-section" open>
+        <summary class="links-category-title">{seriesTitle}</summary>
+        <div class="glossary-content">
+          {seriesDesc && <p class="glossary-desc">{seriesDesc}</p>}
+          {seriesUrl && seriesLinkText && (
+            <a href={seriesUrl} class="glossary-link" data-umami-event="series-links-cta">
+              {seriesLinkText}
+            </a>
+          )}
+        </div>
+      </details>
+    )
+  }
   {
     glossaryTitle && (
       <details class="links-section" open>
