@@ -650,6 +650,265 @@ html.dark pre.mermaid {
 		display: none;
 	}
 }
+/* 感应带默认不参与布局；只在 1024–1535 区间显形（见下方抽屉规则） */
+#toc-hover-zone {
+	display: none;
+}
+/* 遮罩同样默认隐藏 */
+#toc-backdrop {
+	display: none;
+}
+/* 移动端浮动按钮：默认隐藏，<1024px 显形 */
+#toc-fab {
+	display: none;
+}
+
+/* ═══ 移动端 TOC 浮动按钮 + 底部抽屉（<1024px）═══
+   手机上内联面板占正文空间，改成右下角 FAB，点击展开底部抽屉。 */
+@media (max-width: 1023.98px) {
+	#toc-fab {
+		display: grid;
+		place-items: center;
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		width: 3rem;
+		height: 3rem;
+		padding: 0;
+		border: 1px solid
+			color-mix(
+				in srgb,
+				oklch(var(--un-preset-theme-colors-secondary)) 20%,
+				transparent
+			);
+		border-radius: 9999px;
+		background: oklch(var(--un-preset-theme-colors-background) / 0.92);
+		color: oklch(var(--un-preset-theme-colors-primary));
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+		cursor: pointer;
+		/* 必须高于抽屉（212）：否则抽屉展开时盖住 FAB，
+		   第二次点击打不到它，用户无法关闭（实测 375/390 都复现）。 */
+		z-index: 213;
+		transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+	}
+	#toc-fab:active {
+		transform: scale(0.94);
+	}
+	#toc-fab svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+	/* 底部抽屉：复用 #toc-container */
+	#toc-container {
+		animation: none;
+		opacity: 1;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		max-height: 70vh;
+		margin: 0;
+		padding: 1.25rem 1.25rem 2rem;
+		background: oklch(var(--un-preset-theme-colors-background));
+		border: none;
+		border-top: 1px solid
+			color-mix(
+				in srgb,
+				oklch(var(--un-preset-theme-colors-secondary)) 15%,
+				transparent
+			);
+		border-radius: 1rem 1rem 0 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		z-index: 212;
+		transform: translateY(100%);
+		visibility: hidden;
+		transition:
+			transform 0.28s cubic-bezier(0.165, 0.84, 0.44, 1),
+			visibility 0s linear 0.28s;
+	}
+	#toc-container.is-open {
+		transform: translateY(0);
+		visibility: visible;
+		transition:
+			transform 0.28s cubic-bezier(0.165, 0.84, 0.44, 1),
+			visibility 0s;
+	}
+	/* 底部抽屉的标题栏 */
+	#toc-container > div:first-child {
+		display: flex;
+		align-items: center;
+		height: auto;
+		padding-bottom: 0.75rem;
+		margin-bottom: 0.5rem;
+		border-bottom: 1px solid
+			color-mix(
+				in srgb,
+				oklch(var(--un-preset-theme-colors-secondary)) 12%,
+				transparent
+			);
+	}
+	#toc-mobile-text {
+		margin-left: 0;
+		font-size: 0.9375rem;
+	}
+	#toc-accordion-content {
+		display: block !important;
+		padding-left: 0;
+		padding-right: 0;
+	}
+	/* 抽屉展开时锁背景滚动 */
+	html.toc-open,
+	html.toc-open body {
+		overflow: hidden;
+	}
+}
+
+/* ═══ TOC 悬停抽屉（桌面 ≥1024px）═══
+   正文顶部照常显示；滚过它之后收起到右侧，鼠标靠近右边缘再滑入。
+   用 transform 而不是 mask/渐变：mask 值不可插值，切类会跳变（上次踩过）。
+   注意：只在 2xl 以下启用右侧抽屉，2xl 已有固定侧栏布局，两套并存会打架。 */
+@media (min-width: 1024px) and (max-width: 1535.98px) {
+	/* 感应带：贴右边缘的窄条，鼠标进入即展开 */
+	#toc-hover-zone {
+		display: block;
+		position: fixed;
+		top: 0;
+		right: 0;
+		width: 2.5rem;
+		height: 100vh;
+		z-index: 199;
+	}
+	/* 遮罩：抽屉打开时覆盖正文，点击关闭 */
+	#toc-backdrop {
+		display: block;
+		position: fixed;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.28);
+		z-index: 200;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.25s ease-out,
+			visibility 0s linear 0.25s;
+	}
+	#toc-backdrop.is-open {
+		opacity: 1;
+		visibility: visible;
+		transition:
+			opacity 0.25s ease-out,
+			visibility 0s;
+	}
+	/* 抽屉本体：把现有容器变成 fixed 面板 */
+	#toc-container {
+		/* transition.css 给 #toc-container 挂了入场动画 fadeInUp（forwards 填充），
+		   它会持续占用 transform、把下面的 translateX 覆盖成单位矩阵；
+		   同时那条规则的 opacity: 0 只有动画能把它拉到 1。
+		   这里必须显式关掉动画并把 opacity 补回 1，否则面板全透明。 */
+		animation: none;
+		opacity: 1;
+		position: fixed;
+		top: 0;
+		right: 0;
+		width: 15rem;
+		max-height: 100vh;
+		padding: 4rem 1rem 2rem;
+		background: oklch(var(--un-preset-theme-colors-background));
+		border: none;
+		border-left: 1px solid
+			color-mix(
+				in srgb,
+				oklch(var(--un-preset-theme-colors-secondary)) 15%,
+				transparent
+			);
+		border-radius: 0;
+		overflow-y: auto;
+		z-index: 201;
+		/* 用固定 px 而不是百分比：astro-compress 会把 translateX(calc(100% + 1px))
+		   压成 translate(calc(100% + 1px))，在产物里实测未生效（计算值为单位矩阵）。
+		   宽度是 15rem = 240px，多推 8px 保证完全移出。 */
+		transform: translateX(248px);
+		visibility: hidden;
+		transition:
+			transform 0.25s cubic-bezier(0.165, 0.84, 0.44, 1),
+			visibility 0s linear 0.25s;
+	}
+	/* JS 切 .is-open 时展开（不依赖 :hover + 兄弟选择器：
+	   Astro Fragment 包裹会让兄弟关系不稳定，实测 transform 被覆盖） */
+	#toc-container.is-open {
+		transform: translateX(0);
+		visibility: visible;
+		transition:
+			transform 0.25s cubic-bezier(0.165, 0.84, 0.44, 1),
+			visibility 0s;
+	}
+	/* 文章开头：TOC 在正文里原样显示，不做抽屉。
+	   用 is-at-top 类（JS 按滚动位置切），避免与抽屉状态打架。 */
+	#toc-container.is-at-top {
+		animation: none;
+		position: static;
+		width: auto;
+		max-height: none;
+		padding: 0;
+		background: transparent;
+		border-left: none;
+		overflow: visible;
+		z-index: auto;
+		transform: none;
+		visibility: visible;
+		opacity: 1;
+		transition: none;
+	}
+	#toc-container.is-at-top > div:first-child {
+		position: static;
+		height: 3rem;
+		padding-left: 0;
+		cursor: pointer;
+	}
+	/* 原位显示时抽屉不存在，遮罩必须一起隐藏
+	   （JS 也清 is-open，这里用 CSS 兜底防漏） */
+	html:has(#toc-container.is-at-top) #toc-backdrop {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	/* 抽屉内的标题栏不再需要折叠交互 */
+	#toc-container > div:first-child {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 3.5rem;
+		padding-left: 1rem;
+		display: flex;
+		align-items: center;
+		cursor: default;
+	}
+	#toc-accordion-content {
+		display: block !important;
+		height: auto;
+	}
+}
+@media (min-width: 1024px) and (max-width: 1535.98px) {
+	html.reduce-motion #toc-container,
+	html.reduce-motion #toc-container.is-open {
+		transition: none;
+	}
+}
+/* 移动端 FAB 与底部抽屉的 reduce-motion 降级 */
+@media (max-width: 1023.98px) {
+	html.reduce-motion #toc-container,
+	html.reduce-motion #toc-container.is-open {
+		transition: none;
+	}
+	html.reduce-motion #toc-fab {
+		transition: none;
+	}
+}
+
 #toc-links-list {
 	margin-bottom: 0.625rem;
 	margin-top: 0.25rem;

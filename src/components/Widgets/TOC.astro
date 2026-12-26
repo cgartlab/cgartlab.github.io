@@ -16,51 +16,67 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
 ---
 
 {filteredHeadings.length > 0 && (
-  <div
-    id="toc-container"
-    class="mb-6 uno-round-border bg-secondary/5 2xl:(fixed bottom-0 left-0 top-44.5 max-w-[calc(50vw-38rem)] border-none bg-secondary/0)"
-  >
-    <div class="h-12 w-full flex items-center 2xl:(static flex c-secondary/60)">
-      <span id="toc-mobile-text">
-        {currentUI.toc}
-      </span>
-      <TocIcon
-        id="toc-desktop-icon"
-        aria-hidden="true"
-        class="ml-4 hidden aspect-square w-4.2 2xl:block"
-        fill="currentColor"
-      />
-    </div>
-
-    <nav
-      id="toc-accordion-content"
-      aria-label="Table of Contents"
+  <>
+    {/* 抽屉遮罩：明确「这是模态」，点击关闭（≥1024px 且 <2xl 时生效） */}
+    <div id="toc-backdrop" aria-hidden="true" />
+    {/* 悬停感应带：贴右边缘的窄条（≥1024px 且 <2xl 时生效，见 extension.css） */}
+    <div id="toc-hover-zone" aria-hidden="true" />
+    {/* 移动端浮动按钮：右下角，点击展开底部抽屉（<1024px 生效） */}
+    <button
+      id="toc-fab"
+      type="button"
+      aria-label={currentUI.toc}
+      aria-expanded="false"
+      aria-controls="toc-container"
     >
-      <ul id="toc-links-list">
-        {filteredHeadings.map(heading => (
-          <li
-            class:list={{
-              'ml-0': heading.depth === 2,
-              'ml-4': heading.depth === 3,
-              'ml-8': heading.depth === 4,
-            }}
-          >
-            <a
-              href={`#${heading.slug}`}
-              title={heading.text}
-              class:list={[
-                { 'no-heti toc-links-h2': heading.depth === 2 },
-                { 'no-heti toc-links-h3': heading.depth === 3 },
-                { 'no-heti toc-links-h4': heading.depth === 4 },
-              ]}
+      <TocIcon aria-hidden="true" fill="currentColor" />
+    </button>
+    <div
+      id="toc-container"
+      class="mb-6 uno-round-border bg-secondary/5 2xl:(fixed bottom-0 left-0 top-44.5 max-w-[calc(50vw-38rem)] border-none bg-secondary/0)"
+    >
+      <div class="h-12 w-full flex items-center 2xl:(static flex c-secondary/60)">
+        <span id="toc-mobile-text">
+          {currentUI.toc}
+        </span>
+        <TocIcon
+          id="toc-desktop-icon"
+          aria-hidden="true"
+          class="ml-4 hidden aspect-square w-4.2 2xl:block"
+          fill="currentColor"
+        />
+      </div>
+
+      <nav
+        id="toc-accordion-content"
+        aria-label="Table of Contents"
+      >
+        <ul id="toc-links-list">
+          {filteredHeadings.map(heading => (
+            <li
+              class:list={{
+                'ml-0': heading.depth === 2,
+                'ml-4': heading.depth === 3,
+                'ml-8': heading.depth === 4,
+              }}
             >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
+              <a
+                href={`#${heading.slug}`}
+                title={heading.text}
+                class:list={[
+                  { 'no-heti toc-links-h2': heading.depth === 2 },
+                  { 'no-heti toc-links-h3': heading.depth === 3 },
+                  { 'no-heti toc-links-h4': heading.depth === 4 },
+                ]}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </>
 )}
 
 <script>
@@ -241,4 +257,191 @@ document.addEventListener('astro:page-load', setupAutoScroll)
 document.addEventListener('astro:page-load', setupTOCAccordion)
 document.addEventListener('astro:before-swap', cleanupAutoScroll)
 document.addEventListener('astro:before-swap', cleanupTOCAccordion)
+
+// ═══ 桌面悬停抽屉（1024–1535px）═══
+// 状态用 .is-open 类由 JS 切换，而不是 CSS :hover + 兄弟选择器：
+// Astro 的 Fragment 包裹让 #toc-hover-zone 与 #toc-container 的兄弟关系
+// 在产物里不稳定，实测 transform 被覆盖、抽屉藏不住。
+const hoverMq = window.matchMedia('(min-width: 1024px) and (max-width: 1535.98px)')
+let hideTimer: ReturnType<typeof setTimeout> | null = null
+let tocTicking = false
+
+// TOC 在文档中的绝对底边（只在 setup 时量一次，此时它还是 static、坐标可靠）。
+// 不能用 getBoundingClientRect() 每帧判断：is-at-top 下容器是 position: static，
+// 滚出视口后 rect 会读到 -1743 这类值，判断随之失真。
+let tocAnchorBottom = Number.POSITIVE_INFINITY
+
+function syncAtTop() {
+  tocTicking = false
+  const container = document.getElementById('toc-container')
+  if (!container || !hoverMq.matches) {
+    container?.classList.remove('is-at-top')
+    return
+  }
+  const atTop = window.scrollY < tocAnchorBottom
+  container.classList.toggle('is-at-top', atTop)
+  // 回到顶部时清掉抽屉状态，避免两套状态叠加
+  if (atTop) {
+    container.classList.remove('is-open')
+    document.getElementById('toc-backdrop')?.classList.remove('is-open')
+  }
+}
+
+function onTocScroll() {
+  if (!tocTicking) {
+    tocTicking = true
+    window.requestAnimationFrame(syncAtTop)
+  }
+}
+
+function openDrawer() {
+  if (hideTimer) {
+    clearTimeout(hideTimer)
+    hideTimer = null
+  }
+  document.getElementById('toc-container')?.classList.add('is-open')
+  document.getElementById('toc-backdrop')?.classList.add('is-open')
+}
+
+function closeDrawer() {
+  // 延迟收起：鼠标从感应带移向抽屉时会短暂离开，立刻收起会闪
+  if (hideTimer)
+    clearTimeout(hideTimer)
+  hideTimer = setTimeout(() => {
+    document.getElementById('toc-container')?.classList.remove('is-open')
+    document.getElementById('toc-backdrop')?.classList.remove('is-open')
+    hideTimer = null
+  }, 180)
+}
+
+// 点遮罩立即收起，不走 180ms 延迟
+function onBackdropClick() {
+  if (hideTimer) {
+    clearTimeout(hideTimer)
+    hideTimer = null
+  }
+  document.getElementById('toc-container')?.classList.remove('is-open')
+  document.getElementById('toc-backdrop')?.classList.remove('is-open')
+}
+
+function setupHoverDrawer() {
+  const zone = document.getElementById('toc-hover-zone')
+  const container = document.getElementById('toc-container')
+  const backdrop = document.getElementById('toc-backdrop')
+  if (!zone || !container)
+    return
+  if (!hoverMq.matches)
+    return
+
+  zone.addEventListener('mouseenter', openDrawer)
+  zone.addEventListener('mouseleave', closeDrawer)
+  container.addEventListener('mouseenter', openDrawer)
+  container.addEventListener('mouseleave', closeDrawer)
+  // 点遮罩立即收起（不用延迟）
+  backdrop?.addEventListener('click', onBackdropClick)
+  // 先量锚点。容器此刻可能已经是 fixed（CSS 在 1024–1535 区间默认 fixed），
+  // 直接量它不可靠 —— 改量「正文内容顶部」的绝对位置，TOC 在正文之上，
+  // 滚过这个点就意味着 TOC 已离开视口。
+  const content = document.getElementById('post-content') || container
+  tocAnchorBottom = window.scrollY + content.getBoundingClientRect().top
+  // 滚动切换「文章开头原位显示 / 滚过之后进抽屉」
+  window.addEventListener('scroll', onTocScroll, { passive: true })
+  syncAtTop()
+}
+
+function cleanupHoverDrawer() {
+  if (hideTimer) {
+    clearTimeout(hideTimer)
+    hideTimer = null
+  }
+  tocTicking = false
+  window.removeEventListener('scroll', onTocScroll)
+  const zone = document.getElementById('toc-hover-zone')
+  const container = document.getElementById('toc-container')
+  const backdrop = document.getElementById('toc-backdrop')
+  zone?.removeEventListener('mouseenter', openDrawer)
+  zone?.removeEventListener('mouseleave', closeDrawer)
+  container?.removeEventListener('mouseenter', openDrawer)
+  container?.removeEventListener('mouseleave', closeDrawer)
+  backdrop?.removeEventListener('click', onBackdropClick)
+  container?.classList.remove('is-open')
+  container?.classList.remove('is-at-top')
+  backdrop?.classList.remove('is-open')
+}
+
+document.addEventListener('astro:page-load', setupHoverDrawer)
+document.addEventListener('astro:before-swap', cleanupHoverDrawer)
+
+// ═══ 移动端 FAB + 底部抽屉（<1024px）═══
+const fabMq = window.matchMedia('(max-width: 1023.98px)')
+let savedScrollY = 0
+
+function openMobileDrawer() {
+  const container = document.getElementById('toc-container')
+  const fab = document.getElementById('toc-fab')
+  if (!container || !fab)
+    return
+  // iOS Safari 需要 position: fixed + width: 100% 才能真正锁住背景滚动，
+  // 记录当前滚动位置以便关闭后恢复。
+  savedScrollY = window.scrollY
+  document.documentElement.classList.add('toc-open')
+  container.classList.add('is-open')
+  fab.setAttribute('aria-expanded', 'true')
+}
+
+function closeMobileDrawer() {
+  const container = document.getElementById('toc-container')
+  const fab = document.getElementById('toc-fab')
+  if (!container || !fab)
+    return
+  container.classList.remove('is-open')
+  fab.setAttribute('aria-expanded', 'false')
+  document.documentElement.classList.remove('toc-open')
+  window.scrollTo(0, savedScrollY)
+}
+
+function onFabClick() {
+  const container = document.getElementById('toc-container')
+  if (container?.classList.contains('is-open'))
+    closeMobileDrawer()
+  else
+    openMobileDrawer()
+}
+
+// 事件委托到 document：不依赖 astro:page-load 时 FAB 是否已就位。
+// 实测 390px 首次点击偶发无响应（astro:page-load 晚于首帧），
+// 委托 + 守卫可以消除这个时序依赖。
+function onDocumentClick(e: Event) {
+  const target = e.target as Element
+  if (target?.closest('#toc-fab'))
+    onFabClick()
+}
+
+// 点章节后自动关闭抽屉
+function onDrawerLinkClick(e: Event) {
+  const target = e.target as Element
+  if (target?.closest('#toc-links-list a'))
+    closeMobileDrawer()
+}
+
+function setupMobileDrawer() {
+  const fab = document.getElementById('toc-fab')
+  const container = document.getElementById('toc-container')
+  if (!fab || !container)
+    return
+  // 用 document 委托（见 onDocumentClick），这里只挂章节点击关闭
+  container.addEventListener('click', onDrawerLinkClick)
+}
+
+function cleanupMobileDrawer() {
+  const container = document.getElementById('toc-container')
+  container?.removeEventListener('click', onDrawerLinkClick)
+  container?.classList.remove('is-open')
+  document.documentElement.classList.remove('toc-open')
+}
+
+document.addEventListener('astro:page-load', setupMobileDrawer)
+document.addEventListener('astro:before-swap', cleanupMobileDrawer)
+// FAB 点击走委托，注册一次即可（跨页面导航仍然有效）
+document.addEventListener('click', onDocumentClick)
 </script>
