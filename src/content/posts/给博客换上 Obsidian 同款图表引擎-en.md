@@ -39,7 +39,7 @@ On November 2, 2026, Obsidian 1.15 shipped, replacing its built-in Mermaid rende
 
 Mermaid is a remarkably complete general-purpose diagram library. In an application that treats diagrams as a core capability, that completeness brings costs: the size never comes down, the behavior is hard to bend, and rendered output never quite matches the host application's own visual language.
 
-Pele was written from scratch for exactly that. It has zero dependencies, weighs about 230KB gzipped in a single file, covers all thirty-plus diagram types from Mermaid 12, and renders synchronously.
+Pele was written from scratch for exactly that. It has zero dependencies, weighs about 260KB gzipped in a single file, supports all thirty-plus diagram types in Mermaid 12, and renders synchronously.
 
 The decisive detail is theming: colors come entirely from CSS variables supplied by the host, so diagrams follow the light or dark theme of the page around them instead of carrying a fixed palette of their own.
 
@@ -87,7 +87,7 @@ Designers have an occupational hazard with diagrams: we judge the layout and the
 
 The most-used type.
 
-It grew out of early twentieth-century industrial engineering, where boxes and arrows recorded the sequence of steps in a process, and was later adopted by programming as a way to describe steps and branches. Rectangles are steps, diamonds are decisions, and the words on an arrow are the condition — follow the arrows and you've read the whole path.
+It grew out of early twentieth-century industrial engineering: in 1921, Frank and Lillian Gilbreth presented the flow process chart to the American Society of Mechanical Engineers, using boxes and arrows to record what comes first and what comes next. Programming later adopted the form to describe steps and branches. Rectangles are steps, diamonds are decisions, and the words on an arrow are the condition — follow the arrows and you've read the whole path.
 
 ```mermaid
 flowchart LR
@@ -161,7 +161,7 @@ The side effect I value most: structural gaps turn into empty branches that star
 
 Events placed in sequence.
 
-It belongs to one of the oldest traditions in visualization: people have been arranging biographies and historical events on charts for a very long time. A modern timeline puts milestones on one axis, showing order but not duration; each point in time can carry one marker event, or several.
+The timeline is one of the oldest forms in visualization: in 1765, Joseph Priestley's A Chart of Biography placed people's lives on a chart, which is usually treated as the start of the modern timeline. Today a timeline puts milestones on one axis, showing order but not duration; each point in time can carry one marker event, or several.
 
 ```mermaid
 timeline
@@ -175,7 +175,7 @@ timeline
 
 For **"how a thing got here step by step"**: year-in-review posts, project milestones, a tool's version evolution, an incident timeline. For content people it's the cheapest chronicle format — keep the milestones, let the prose carry the rest.
 
-**Dependencies or parallel tracks** between events mean a Gantt chart; one thing cycling through states means a state diagram.
+When events depend on each other or run in parallel, a Gantt chart fits better; when one thing moves through states, use a state diagram.
 
 In an incident post-mortem it has a calmer use too: lay out facts in time order before assigning blame. Once everyone agrees on what happened at which minute, the argument over causes gets much shorter.
 
@@ -183,7 +183,7 @@ In an incident post-mortem it has a calmer use too: lay out facts in time order 
 
 Task bars on a time axis — who comes first, what runs in parallel, where things stand now.
 
-It was designed by Henry Gantt in the early twentieth century for factory scheduling and later became a standard of project management. The horizontal axis is a real calendar; each task is a bar whose start is the start date and whose length is the duration.
+It was designed and popularized by Henry Gantt in the 1910s for factory scheduling and later became a standard of project management. The horizontal axis is a real calendar; each task is a bar whose start is the start date and whose length is the duration.
 
 ```mermaid
 gantt
@@ -209,9 +209,9 @@ Its quieter value is forcing "sometime later" onto a calendar. Plans stay vague 
 
 ### Pie chart
 
-A circle sliced proportionally, with each slice's angle carrying its share.
+A circle sliced proportionally, showing how much each part takes.
 
-Pie, bar, and line charts all trace back to William Playfair, who in the late eighteenth and early nineteenth centuries turned statistical tables into graphics for the first time. A pie shows the shares of one whole; bars compare discrete values; a line shows how a quantity changes over time. The whole circle is the whole; each slice's angle is its share. Slices fan out clockwise from the top, so sort the data from large to small — the chart reads much better that way. The human eye is poor at telling angle differences apart, which is why printing the numbers on the chart is worth it.
+Pie, bar, and line charts all trace back to William Playfair, a founder of statistical graphics: in 1786 he drew line and bar charts, and in 1801 he drew a pie chart. The whole circle is the whole; each slice's angle is its share. Slices fan out clockwise from the top, so sort the data from large to small — the chart reads much better that way. The human eye is poor at telling angle differences apart, which is why printing the numbers on the chart is worth it.
 
 ```mermaid
 pie showData
@@ -222,9 +222,9 @@ pie showData
     "Other" : 18
 ```
 
-**"What share does each part take of one whole"** — topic mix, where the time goes, how a budget splits. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice.
+**"What share does each part take of one whole"** — topic mix, where the time goes, how a budget splits — is a pie's job. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice.
 
-**More than five or six slices, several shares close in size**, or a need to compare two wholes — switch to bars.
+More than five or six slices, several shares close in size, or a need to compare two wholes — bars read better.
 
 ### Bar and line charts (xychart)
 
@@ -236,10 +236,10 @@ xychart-beta
     x-axis ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     y-axis "Revenue (thousands)" 0 --> 60
     bar [22,25,28,32,35,41,48,46,40,38,52,58]
-    line [22,25,28,32,35,41,48,46,40,38,52,58]
+    line [20,23,26,30,33,37,43,41,36,35,47,52]
 ```
 
-**Which of these numbers is bigger, how one number moves over time** — it covers both: year-in-review posts, comparing a few sets of numbers, watching one metric move over time. For creators who don't write code it may be the lowest-barrier "real data chart" — list the numbers and it renders, in the site's theme colors.
+Bars are this year, the line is last year. **Which of these numbers is bigger, how one number moves over time** — it covers both: year-in-review posts, comparing a few sets of numbers, watching one metric move over time. For creators who don't write code, it may be the lowest-barrier "real data chart": list the numbers and it renders, in the site's theme colors.
 
 **Past a dozen or so data points**, or once you need scatter plots or stacked series, take it to a proper charting tool, export an image, and paste that in.
 
@@ -268,13 +268,13 @@ quadrantChart
 
 **Weigh a pile of things on two dimensions** and the trade-off often surfaces on its own: topic priority (effort × value), tool selection (cost × benefit), showing the team "why this one first" in one picture. In review meetings there's another use: treat the axes as a whiteboard and plot items together with the team — the plotting itself is the discussion.
 
-**A third consideration breaks it** — two dimensions are its ceiling. Too many items pile into a blob, and nobody reads a twenty-point quadrant.
+A third consideration breaks it — two dimensions are its ceiling. Too many items pile into a blob, and nobody reads a twenty-point quadrant.
 
 ### User journey map
 
 An experience laid out in stages with a score per step; the score's rise and fall is the experience's rise and fall.
 
-It comes from service design and experience mapping, which took shape in the 1990s. Rather than ordering steps, it groups rows into stages, with one action per row, followed by a score (0–10) and the role, and one row can carry several roles.
+It comes from service design and experience mapping, which became a common tool in the 1990s. Rather than ordering steps, it groups rows into stages, with one action per row, followed by a score (0–10) and the role; one row can carry several roles.
 
 ```mermaid
 journey
@@ -299,7 +299,7 @@ When reading the scores joined into a curve, look for two positions first: the h
 
 An object-oriented structural view: which classes exist, what members they carry, how they depend on each other.
 
-It is a structural diagram from UML, developed for object-oriented modeling in the 1990s. One box is one class: attributes on top, methods below, `+` for public, `-` for private, and the lightest arrows are dependencies.
+It is a structural diagram from UML, which became the standard notation for object-oriented modeling in the 1990s. One box is one class: attributes on top, methods below, `+` for public, `-` for private, and the lightest arrows are dependencies.
 
 ```mermaid
 classDiagram
@@ -378,7 +378,7 @@ It is also a gentle way to explain version control to someone who has never used
 
 A flowchart with the "who's responsible" dimension added: each role gets its own lane, draws its own steps inside it, and the handoffs stand out at a glance.
 
-It took shape in business process modeling and UML activity diagrams in the 1990s. Each role owns a lane, arrows still mean order, and the steps crossing a lane are the handoffs.
+It first appeared as the multi-column flow process chart in the 1940s; the name and form became standard later through business process modeling and UML activity diagrams. Each role owns a lane, arrows still mean order, and the steps crossing a lane are the handoffs.
 
 ```mermaid
 swimlane-beta LR
@@ -405,7 +405,7 @@ swimlane-beta LR
 
 The diagram for "flows": how a total splits apart and gathers back, with the width of each line carrying the amount.
 
-It is named after Henry Sankey, who in the late nineteenth century used line width to show energy flowing through a steam engine; today it is common in energy, budget, and traffic analysis. Rectangles are nodes, wider lines carry larger amounts, and reading left to right shows where a total ends up.
+It is named after Henry Sankey, who in 1898 used line width to chart the thermal efficiency of a steam engine; today it is common in energy, budget, and traffic analysis. Rectangles are nodes, wider lines carry larger amounts, and reading left to right shows where a total ends up.
 
 ```mermaid
 sankey
@@ -424,14 +424,14 @@ Food,Dining out,10
 
 ### Radar chart
 
-How do you compare a few things when each has strengths and weaknesses? Score each on the same set of dimensions, and you get a radar chart.
+Score a few objects on the same set of dimensions, join the scores into a shape, and you get a radar chart.
 
-It took shape in the mid twentieth century for multi-variable comparison, also called a spider or star chart. Each point of the star is a dimension, and distance from the center is the score; each object closes into a shape — the shape is its "capability profile," and lopsidedness shows instantly.
+It goes back to 1877, when German statistician Georg von Mayr used a star-shaped plot; it later became a common tool for multivariate comparison, also called a spider or star chart. Each point of the star is a dimension, and distance from the center is the score; each object closes into a shape — its "capability profile," where lopsidedness shows instantly.
 
 ```mermaid
 radar-beta
     title Two phones compared
-    axis price["Price"], battery["Battery"], camera["Camera"], screen["Screen"], feel["Feel"]
+    axis price["Value"], battery["Battery"], camera["Camera"], screen["Screen"], feel["Feel"]
     curve a["Model A"]{5, 4, 3, 4, 4}
     curve b["Model B"]{3, 5, 5, 3, 3}
     graticule polygon
@@ -440,7 +440,7 @@ radar-beta
 
 **Comparing two or more things that were scored on several dimensions**: tool selection, proposal comparisons, skill inventories.
 
-**Fewer than three dimensions** can't close a shape; and if the reader only cares about one overall score, a single number beats a picture.
+**Fewer than three dimensions** can't close a shape; if the reader only cares about one overall score, a single number is more direct.
 
 Use the shape to look for specialization rather than to compute a winner — two options with nearly the same total can suit completely different people.
 
@@ -495,7 +495,7 @@ Naming the single-circle regions is what turns three circles into a decision: an
 
 A bad outcome usually has a pile of causes hanging behind it — a fishbone gives them a skeleton.
 
-It is a cause-and-effect chart that Kaoru Ishikawa promoted in Japanese manufacturing in the 1960s, which is why it is also called an Ishikawa diagram. The problem sits at the head, categories on the big bones, specific causes on the small branches.
+It is a cause-and-effect chart that Kaoru Ishikawa popularized in the 1960s, which is why it is also called an Ishikawa diagram; the basic idea dates back to quality-management practice in the 1920s. The problem sits at the head, categories on the big bones, specific causes on the small branches.
 
 ```mermaid
 ishikawa-beta
@@ -521,7 +521,7 @@ For **post-mortems of a bad result** — the "why did this happen" question — 
 
 Four domains of situations, each calling for a completely different set of moves.
 
-It was proposed by Dave Snowden during knowledge-management research at IBM. Each domain is a kind of situation — "follow the procedure," "ask an expert," "try and see," "stop the bleeding first." The arrows are movement between situations: what looked like routine turns into an incident; what needed experimenting settles into a process.
+Dave Snowden proposed it in 1999 during knowledge-management research at IBM. Each domain is a kind of situation — "follow the procedure," "ask an expert," "try and see," "stop the bleeding first." The arrows are movement between situations: what looked like routine turns into an incident; what needed experimenting settles into a process.
 
 ```mermaid
 cynefin-beta
@@ -551,7 +551,7 @@ What it prevents is applying one playbook to everything. Many disagreements are 
 
 A value chain laid out by proximity to the user and degree of standardization.
 
-It was introduced by Simon Wardley. Higher on the vertical axis means closer to the user's eyes; further right means more standardized, more purchasable. The lines are the value chain — follow them to see who props up whom. The dashed line marks a component drifting toward commodity.
+Simon Wardley introduced it in 2005 while working at Fotango. Higher on the vertical axis means closer to the user's eyes; further right means more standardized, more purchasable. The lines are the value chain — follow them to see who props up whom. The dashed line marks a component drifting toward commodity.
 
 ```mermaid
 wardley-beta
@@ -569,7 +569,7 @@ wardley-beta
     "A meal on the table" -> "Delivery"
     "Cooking" -> "Grocery shopping"
 
-    evolve "Cooking" 0.85
+    evolve "Grocery shopping" 0.85
 ```
 
 **In planning**, to see which link of the chain you're standing on and whether that link is about to be swallowed by a commodity: whether to keep tuning a writing tool or just buy an existing SaaS, whether to build topic selection yourself or hand it to AI, and whether a capability that is drifting toward commodity still deserves investment.
@@ -604,7 +604,7 @@ For me, the change is more tangible. I still open Obsidian, write a mermaid bloc
 
 There was one gain I didn't plan for: to verify every type, I actually drew all twenty of them. I came into this knowing only flowcharts and mindmaps. That little diagram course may end up helping my daily writing as much as the engine switch itself.
 
-A diagram is both a way to express an idea and a way to check it. If any diagram renders incorrectly, or a type you'd like to see is missing, tell me.
+A diagram is not only for explaining to others; it often catches what I've missed myself. If any diagram renders incorrectly, or a type you'd like to see is missing, tell me.
 
 ---
 
