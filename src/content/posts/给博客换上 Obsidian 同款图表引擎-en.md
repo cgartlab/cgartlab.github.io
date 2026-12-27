@@ -1,7 +1,7 @@
 ---
-title: The Blog Now Renders Diagrams with Obsidian's Own Engine
+title: "Obsidian's New Diagram Engine Pele: 20 Chart Types Explained"
 published: 2026-12-20
-description: "The blog's diagram rendering is now fully aligned with Obsidian: I switched to Pele, the open-source engine shipped with Obsidian 1.15. Build time only preserves the source text, diagrams render as they scroll into view, and styling follows the site's light/dark theme. This post records the full migration story, demonstrates twenty common diagram types with live examples, and closes with a short guide to picking the right diagram for your content."
+description: "Obsidian 1.15 replaced Mermaid with its own diagram engine, Pele. How this blog migrated, plus 20 diagram types with live examples: flowchart, sequence, mindmap, Gantt, Sankey and more."
 tags:
     - Site Update
     - Blog Development
@@ -13,638 +13,598 @@ abbrlink: obsidian-pele-diagrams
 
 > **AI Disclosure:** The written content and diagram design in this article are original by the author. For the code migration, DeepSeek Harness handled the specific implementation; the author provided requirements, verification criteria, and final review.
 
-![Cover: a gallery of twelve diagram-type cards, with a tall state-diagram rail on the far right](./_images/diagram-engine-cover-en.png)
+![Cover: Pele diagram engine chart types — a gallery of twelve diagram-type cards with a tall state-diagram rail on the far right](./_images/diagram-engine-cover-en.png)
 
-## What Changed in This Update
+## What Changed: This Blog Now Uses Pele
 
-One sentence: **every diagram on this blog is now rendered by the same engine Obsidian uses.**
+Diagram rendering on this blog now runs on Pele, the open-source diagram engine built into Obsidian 1.15.
 
-If you've seen diagrams like this on the blog—
+From this update on, diagrams here share the same look, colors, and behavior as the ones in Obsidian. Even the error messages for broken syntax come from the same engine.
 
 ```mermaid
 flowchart LR
-    A["Draft in Obsidian"] --> B["Paste a mermaid block"]
+    A["Write an article"] --> B["Paste a mermaid block"]
     B --> C["It becomes a diagram"]
 ```
 
-—as of this update, their look, colors, and behavior are exactly what I see in Obsidian. Even the error messages for broken syntax are the same.
+The engine switch is only half of what changed. The other half is a walk through the twenty diagram types that earn their keep in daily work: where each came from, how to read it, when to use it, and when not to.
 
-This all started with a recent big move by Obsidian.
+Every diagram below is rendered live by Pele, not a screenshot.
 
-## Where the Engine Comes From: Obsidian Shipped a New Framework
+## What Is Pele? Obsidian 1.15's New Diagram Engine
 
-Obsidian has shipped built-in diagram support for a long time: write a Mermaid code block in a note, get a rendered flowchart or sequence diagram. Diagrams are a high-frequency operation in my own writing—outlining long pieces, mapping architectures—and my workflow for the past year or so has been **writing the diagrams in Obsidian, then pasting the finished draft into the blog**.
+Obsidian has supported Mermaid code blocks in notes for a long time, rendering flowcharts and sequence diagrams.
 
-On November 2, 2026, Obsidian 1.15 shipped, replacing its built-in diagram engine Mermaid with **Pele**, a renderer they built in-house and [open-sourced](https://github.com/obsidianmd/pele) under the MIT license.
+On November 2, 2026, Obsidian 1.15 shipped, replacing its built-in Mermaid renderer with **Pele**, a renderer built in-house and [open-sourced](https://github.com/obsidianmd/pele) under the MIT license.
 
-Why replace it? Mermaid is a very complete general-purpose diagram library, but for an application that treats diagrams as a core capability, "complete" comes with three costs: the size never comes down, the behavior is hard to customize, and rendered output never quite matches the look and feel of the app itself. So kepano's team wrote a new one from scratch:
+Mermaid is a remarkably complete general-purpose diagram library. In an application that treats diagrams as a core capability, that completeness brings costs: the size never comes down, the behavior is hard to bend, and rendered output never quite matches the host application's own visual language.
 
-- **Zero dependencies**, about 230KB gzipped in a single file;
-- Covers all thirty-plus diagram types from Mermaid 12;
-- Synchronous rendering that keeps up with your typing;
-- Theming driven entirely by CSS variables, blending seamlessly with the host application.
+Pele was written from scratch for exactly that. It has zero dependencies, weighs about 230KB gzipped in a single file, covers all thirty-plus diagram types from Mermaid 12, and renders synchronously.
 
-That was exactly the problem I'd been meaning to cure on this site and never got around to: **the diagrams on the blog and the diagrams in Obsidian never quite matched.**
+The decisive detail is theming: colors come entirely from CSS variables supplied by the host, so diagrams follow the light or dark theme of the page around them instead of carrying a fixed palette of their own.
 
-## The Trouble with the Old Setup
+## The Problem with Build-Time Mermaid Rendering
 
-The blog used to render diagrams at build time: I build the site on the Astro framework, and its pipeline carried a Mermaid plugin that turned each mermaid code block into an SVG on the server and embedded it straight into the HTML page files.
+The blog used to render diagrams at build time: an Astro Mermaid plugin turned each code block into an SVG on the server and embedded it straight into the HTML.
 
-That setup had been working well for a long time, but it had two costs.
+That approach had two costs. The first was two sets of theme logic. Colors were baked into the SVG at the moment of rendering, while the site has both light and dark themes. A "theme re-render" routine had to reprocess every diagram on a theme switch.
 
-**First, two sets of theme logic.** Build-time rendering means the colors are baked into the SVG at the moment of rendering. My site has light and dark themes, so the old pipeline carried a "theme re-render" routine: on theme switch, it reprocessed every already-rendered diagram. That routine kept getting more expensive to maintain, and there were always stray corners that didn't line up—a diagram that looked fine in Obsidian would come out with slightly different line weights, colors, and spacing on the blog.
+It grew harder to maintain, and line weights, colors, and spacing still never quite lined up.
 
-Nor did I want to keep burning tokens on this kind of corner work.
+The second was weight. Every diagram sat in the HTML as a full SVG, making the first screen of a long, diagram-heavy post noticeably heavier, even though most of those diagrams were in the second half.
 
-**Second, the page carried the diagrams' weight.** In the built output, every diagram is a full SVG inline in the HTML. One diagram-heavy long post made the first screen of HTML noticeably heavier—while those diagrams were probably in the second half of the article, which the reader might never reach.
+Pele addresses both: rendering happens in the browser, so it can wait until a diagram enters the viewport.
 
-Pele solves both at once: it was designed for "host app + CSS variables" from day one, and rendering happens in the browser, which means it can wait until a diagram actually enters the viewport.
+A few boundaries are worth knowing in practice. `%%{init}%%` and `themeVariables` have no effect under Pele, so colors go through `--pele-*`; a state diagram ID containing a hyphen fails to parse; Chinese category labels in xychart need quotes; Sankey node names accept ASCII only.
 
-## What Actually Changed
+The syntax is still a normal mermaid block, but styling now belongs to the host.
 
-The migration has three layers.
+## How I Migrated the Blog from Mermaid to Pele
 
-**At build time: placeholder only, no rendering.** A new rehype plugin turns each mermaid block into a plain-text `<pre>` placeholder—the source is preserved verbatim in the HTML and handed to the browser. The HTML gets lighter, and even if the rendering script fails, readers see readable diagram source instead of a blank hole.
+Three layers. At build time, placeholder only: a rehype plugin turns each mermaid block into a plain-text `<pre>` placeholder, leaving the source verbatim in the HTML for the browser.
 
-**In the browser: render on scroll.** After the page loads, a small component watches every diagram placeholder; only when one comes within 200px of the viewport does it load the engine and render the SVG in place. The first screen pays nothing for diagrams further down.
+The page gets lighter, and if the rendering script ever fails, readers see readable source instead of a blank hole.
 
-**Theming: CSS variables wired to site tokens.** All of Pele's visuals (background, foreground, lines, corner radius, eight series colors) are controlled by `--pele-*` CSS variables—whatever the host feeds them, they use. I mapped background, lines, and accent onto the blog's own theme tokens: background to the site background, lines to the body text color, accent to the site highlight color; the series colors keep Pele's built-in palette, which stays stable across light and dark. When the light/dark theme flips, diagrams change together with the whole page—**no re-rendering logic at all**. That "theme re-render" routine was simply deleted.
+In the browser, rendering waits until a diagram is close. A small component watches every placeholder; when one comes within 200px of the viewport, it loads the engine and renders the SVG in place. The first screen pays nothing for diagrams further down.
 
-Worth mentioning: the dependency change. Out with Mermaid and its build plugin, in with a single Pele package—the lockfile shrank by over eleven hundred lines. And the diagram vocabulary got wider, not narrower.
+Theming connects directly to site tokens: background uses the site background, lines use the body text color, accent uses the highlight color, and the series colors keep Pele's built-in palette. A theme switch changes diagrams along with the whole page, and the old "theme re-render" routine was deleted.
 
-The most practical change for me: **nothing about how I write changed.** Still the same routine—open Obsidian, write a mermaid block, paste the draft into the blog. The only difference is that now both sides show the same picture.
+Dependencies got lighter too: Mermaid and its build plugin are gone, replaced by a single Pele package, and the lockfile shrank by over eleven hundred lines while the diagram vocabulary grew.
 
-## The Common Diagram Types, Fully Demonstrated
+Nothing about writing Markdown changed; what changed is that diagrams and site styling finally agree.
 
-Pele supports all thirty-plus Mermaid diagram types; the ones that actually matter for daily writing are these twenty. Each one below is a complete, working example—**what you see on the blog is rendered live by Pele, not a screenshot.**
+The rest of this article goes through twenty common diagram types in order, starting with the first one.
 
-Alongside the demos, I've also noted what question each type of diagram answers. A confession first—I've done design and content work for years, and before this migration my diagram vocabulary had exactly two words: flowchart and mindmap.
+## 20 Common Diagram Types, with Live Examples
 
-Designers have an occupational hazard with diagrams: we judge the layout and the color palette before we check whether the structure is right. This time, for the full-coverage verification, I worked carefully through every type, and that was the make-up class.
+Pele supports all thirty-plus Mermaid diagram types; the ones that actually earn their keep in daily work are these twenty. Each one gets a complete, working example, and **what you see on the page is rendered live by Pele, not a screenshot**.
 
-Each section below runs the same way: the effect first, then a clear account of how to read this kind of diagram, when to use it, and when it's not a good fit.
+Alongside the demos, I've also noted what question each type answers. A confession first: I've done design and content work for years, and before this migration my diagram vocabulary had exactly two words, flowchart and mindmap.
 
-### Flowchart: drawing the steps
+Designers have an occupational hazard with diagrams: we judge the layout and the palette before we check whether the structure is right. This time, running every type for the full-coverage verification was the make-up class.
 
-The most-used type. Good for describing "do this, then that, and what to do when a condition appears"—tutorials, proposals, and workflow overviews all reach for it often.
+### Flowchart diagram
+
+The most-used type.
+
+It grew out of early twentieth-century industrial engineering, where boxes and arrows recorded the sequence of steps in a process, and was later adopted by programming as a way to describe steps and branches. Rectangles are steps, diamonds are decisions, and the words on an arrow are the condition — follow the arrows and you've read the whole path.
 
 ```mermaid
 flowchart LR
-    A["Draft in Obsidian"] --> B["Paste into the blog source"]
-    B --> C{"Has diagrams?"}
-    C -- No --> D["Build the site"]
-    C -- Yes --> E["Keep the source text at build time"]
-    E --> F["Render on scroll into view"]
-    F --> D
-    D --> G["Publish"]
+    A["Submit expense form"] --> B["Manager approves"]
+    B --> C{"Over one thousand?"}
+    C -- No --> E["Finance pays"]
+    C -- Yes --> D["Finance double-checks"]
+    D --> E
 ```
 
-**How to read it:** Rectangular nodes are steps, diamond nodes are decision points, and the words on an arrow are the branch condition—follow the arrows and you've read the whole path.
+It fits **tutorial steps, how an approval moves along, where users enter a feature and where they stall** — content that sorts into "do this, then that, continue if so, otherwise something else." Explaining a plan to non-technical colleagues often goes faster with one flowchart than three paragraphs of text.
 
-**When to use it:** Tutorial steps, how an approval moves along, where users enter a feature and where they stall—content that sorts into "do this, then that, continue if so, otherwise something else" belongs on a flowchart. Explaining a plan to non-technical colleagues often goes faster with one flowchart than three paragraphs of text. This is the publishing pipeline of this very post.
+With **fewer than three steps**, a plain list is simpler.
 
-**When not to use it:** When there are fewer than three steps, a plain list is simpler.
+There is also a use that gets less attention: finding the bottleneck. Mark who is waiting on whom along the arrows, and a task that somehow took two weeks gives up its sticking point immediately.
 
-### Sequence diagram: who said what to whom, and when
+### Sequence diagram
 
-A time-ordered view of message exchanges between participants. Good for protocols, interactions, and tracing a request end to end.
+A time-ordered view of message exchanges between participants.
+
+It comes from the interaction diagrams of the Unified Modeling Language. UML was standardized in the 1990s from three object-oriented methods by Booch, Rumbaugh, and Jacobson; sequence diagrams specifically describe the time order of messages between participants. Each participant owns a column with a vertical lifeline, time flows downward, solid arrows are requests, dashed arrows are returns, and the words on an arrow are the message.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant R as Reader
-    participant B as Browser
-    participant S as CDN
-    participant P as Diagram engine
-    R->>B: Open the article
-    B->>S: Request the page
-    S-->>B: Return static HTML
-    Note over B,S: Page is readable immediately
-    B->>P: Scroll reaches a diagram
-    P-->>B: Render the SVG
-    B-->>R: Diagram is ready
+    participant U as Customer
+    participant P as Platform
+    participant M as Restaurant
+    participant R as Courier
+    U->>P: Place and pay for order
+    P->>M: Forward the order
+    M-->>P: Accept and prepare food
+    P->>R: Assign delivery
+    R-->>U: Deliver
 ```
 
-**How to read it:** Each participant owns a column with a vertical lifeline hanging below; time flows downward—the lower, the later. Arrows are messages: solid for requests, dashed for returns, the words on an arrow being its content—follow them down and one interaction reads end to end.
+If the question is **"who speaks first, how the messages travel back and forth, where it stalls,"** the sequence diagram takes it: the stages of an API call end to end, the user–frontend–backend triangle in a product, why an integration stalled (who is waiting on whose reply). For protocol analysis and incident post-mortems it is close to the only diagram that gets the order right.
 
-When reading, pick one lifeline and watch when it speaks and when it falls silent—who holds the initiative becomes clear.
+**Past five or six participants** the width collapses into a crowd, so merge roles first or split by phase into two diagrams.
 
-**When to use it:** If the question is "who speaks first, how the messages travel back and forth, where it stalls," the sequence diagram takes it: the stages of an API call end to end, the user–frontend–backend triangle in a product, why an integration stalled (who is waiting on whose reply). For protocol analysis and incident post-mortems it's close to the only diagram that gets the order right. The loading chain in this post runs exactly these steps.
+When reading, pick one lifeline and watch when it speaks and when it falls silent; that is usually how you find out why a refund is slow or a complaint keeps going back and forth.
 
-**When not to use it:** Past five or six participants the width collapses into a crowd—merge roles first, or split by phase into two diagrams.
+### Mindmap diagram
 
-### Mindmap: branching out from one topic
+A center concept expanding into levels.
 
-A center concept expanding into levels. Good for outlines, brainstorming, and structuring an article. The outline of this post started as one of these.
+It comes from the radial note-taking method Tony Buzan popularized in the 1970s. The whole point is gathering a scattered web of thoughts into a tree: a center topic, then levels of breakdown, with levels nesting by subordination. There are no arrows, no order, and no values.
 
 ```mermaid
 mindmap
-  root((Blog diagram upgrade))
-    Why
-      Two renderers, two looks
-      Obsidian switched engines
-    What
-      Mermaid 12 to Pele
-      Writing workflow unchanged
-    Benefits
-      Consistent styling
-      Light/dark theme follow
-      More diagram types
-    Demos
-      Twenty common diagrams
+  root((Weekend trip))
+    Documents
+      ID card
+      Tickets
+    Clothes
+      Spare set
+      Jacket
+    Essentials
+      Charger
+      Umbrella
+      Medicine
 ```
 
-**How to read it:** The whole picture is one tree branching out from a center: the topic at the middle; each ring outward is one more level of breakdown, and levels nest by subordination—follow any twig from root to leaf and you've read one complete line of thought.
+**One topic splitting into blocks, each block into more blocks**: brainstorming before drafting, sorting meeting notes, splitting a field into columns — anything shaped like that fits. It is structurally identical to tools like XMind, so sketches move over as-is.
 
-No arrows, no order, no values in the picture—all it does is gather a web of thoughts into a tree.
+For **direction, order, or causality**, switch to a flowchart or a state diagram. And **keep node text short**; a full sentence in one node wrecks the layout.
 
-**When to use it:** One topic splitting into blocks, each block into more blocks—content shaped like that fits: brainstorming before drafting, sorting meeting notes, splitting a field into columns. It's structurally identical to tools like XMind—sketches move over as-is. The side effect I value most: structural gaps turn into empty branches that stare back at you. A direction with a single lonely twig means that part hasn't been thought through yet.
+The side effect I value most: structural gaps turn into empty branches that stare back at you. A direction with a single lonely twig means that part hasn't been thought through yet.
 
-**When not to use it:** When you need to express direction, order, or causality, switch to a flowchart or a state diagram. One practical constraint: node text must be short—a full sentence in one node wrecks the layout.
+### Timeline diagram
 
-### Timeline: telling a story in chronological order
+Events placed in sequence.
 
-Events placed in sequence. Good for histories, project milestones, and how a thing evolved. The timeline below is how diagrams on this site got here.
+It belongs to one of the oldest traditions in visualization: people have been arranging biographies and historical events on charts for a very long time. A modern timeline puts milestones on one axis, showing order but not duration; each point in time can carry one marker event, or several.
 
 ```mermaid
 timeline
-    title A short history of diagrams on this blog
-    2025-08 : Mermaid wired in, build-time rendering
-    2026-07 : Dark-theme re-render patch added
-    2026-11 : Obsidian 1.15 ships with Pele
-    2026-12 : This blog follows with Pele
+    title A wedding timeline
+    March : Set the date and budget
+    May : Book the venue and photographer
+    September : Send invitations and fittings
+    October : Rehearsal
+    October : Wedding day
 ```
 
-**How to read it:** One timeline; each point in time can carry a marker event, or several. It's good at "what came first, what came later," and not convenient for "how long it lasted."
+For **"how a thing got here step by step"**: year-in-review posts, project milestones, a tool's version evolution, an incident timeline. For content people it's the cheapest chronicle format — keep the milestones, let the prose carry the rest.
 
-**When to use it:** For anything telling "how a thing got here step by step": year-in-review posts, project milestones, a tool's version evolution, an incident timeline (what happened at which minute). For content people it's the cheapest chronicle format—keep the milestones, let the prose carry the rest.
+**Dependencies or parallel tracks** between events mean a Gantt chart; one thing cycling through states means a state diagram.
 
-**When not to use it:** Dependencies or parallel tracks between events—switch to a Gantt chart. One thing cycling through states—switch to a state diagram.
+In an incident post-mortem it has a calmer use too: lay out facts in time order before assigning blame. Once everyone agrees on what happened at which minute, the argument over causes gets much shorter.
 
-### Gantt chart: schedules and progress
+### Gantt chart
 
-Task bars on a time axis—who comes first, what runs in parallel, where things stand now. Good for project management, and for explaining "here's how I plan to do this."
+Task bars on a time axis — who comes first, what runs in parallel, where things stand now.
+
+It was designed by Henry Gantt in the early twentieth century for factory scheduling and later became a standard of project management. The horizontal axis is a real calendar; each task is a bar whose start is the start date and whose length is the duration.
 
 ```mermaid
 gantt
-    title Diagram engine migration schedule
+    title Home renovation schedule
     dateFormat YYYY-MM-DD
     axisFormat %b
-    section Research
-    Compare candidate engines :done, r1, 2026-12-15, 2d
-    section Migration
-    Replace the rendering pipeline :done, m1, 2026-12-16, 3d
-    Theme adaptation :done, m2, after m1, 1d
-    section Verification
-    Full-type rendering tests :done, v1, 2026-12-18, 2d
-    Real narrow-viewport tests :done, v2, after v1, 1d
-    section Release
-    Write this article :active, p1, 2026-12-20, 2d
+    section Early work
+    Demolition :done, a1, 2026-03-01, 5d
+    Electrical and plumbing :done, a2, after a1, 7d
+    section Build
+    Tiling :active, a3, after a2, 10d
+    Carpentry :a4, after a3, 7d
+    Painting :a5, after a4, 5d
+    section Finish
+    Inspection :a6, after a5, 2d
 ```
 
-**How to read it:** The horizontal axis is a real calendar; each task is one bar—the start date gives the start, the length gives the duration.
+**A few steps, each lasting so long, in what order** — schedules are exactly that shape, and the Gantt chart is built for them: project schedules, aligning on delivery rhythm with partners, a personal annual plan. In collaboration, one schedule chart in the group chat, each party checking their own stretch, saves several rounds of text back and forth.
 
-**When to use it:** A few steps, each lasting so long, in what order—schedules are exactly that shape, and the Gantt chart is built for them: project schedules, aligning on delivery rhythm with partners, a personal annual plan (it forces you to translate "later, maybe" into dates). In collaboration, one schedule chart in the group chat, each party checking their own stretch, saves several rounds of text back-and-forth. The migration ran on this schedule.
+**With dozens of tasks**, or once you need resource scheduling (this person is carrying three things this month), hand it to a real project-management tool.
 
-**When not to use it:** With dozens of tasks, or once you need resource scheduling (this person is carrying three things this month), hand it to a real project-management tool.
+Its quieter value is forcing "sometime later" onto a calendar. Plans stay vague partly because no start date was ever assigned; once durations must be filled in, priority conflicts surface at once.
 
-### Pie chart: shares of a whole
+### Pie chart
 
-A circle sliced proportionally. Good for "what share each part takes."
+A circle sliced proportionally, with each slice's angle carrying its share.
+
+Pie, bar, and line charts all trace back to William Playfair, who in the late eighteenth and early nineteenth centuries turned statistical tables into graphics for the first time. A pie shows the shares of one whole; bars compare discrete values; a line shows how a quantity changes over time. The whole circle is the whole; each slice's angle is its share. Slices fan out clockwise from the top, so sort the data from large to small — the chart reads much better that way. The human eye is poor at telling angle differences apart, which is why printing the numbers on the chart is worth it.
 
 ```mermaid
 pie showData
-    title Article topics on this blog (illustrative)
-    "Design & creation" : 35
-    "Technical practice" : 30
-    "Tools & methods" : 20
-    "Notes & essays" : 15
+    title Monthly household spending (illustrative)
+    "Housing" : 45
+    "Food" : 25
+    "Transport" : 12
+    "Other" : 18
 ```
 
-**How to read it:** The whole circle is the whole; each slice's angle is its share. Slices fan out clockwise from the top, so have the data sorted from large to small—the chart reads much better that way. The human eye is poor at telling angle differences apart, which is why printing the numbers on the chart is worth it.
+**"What share does each part take of one whole"** — topic mix, where the time goes, how a budget splits. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice.
 
-**When to use it:** "What share does each part take of one whole"—topic mix, where the time goes, how a budget splits—questions like that belong to the pie. But numbers first, pie second: track your spending for a week or two before drawing a time pie, otherwise there's nothing to slice. This site's article mix looks exactly like this (illustrative numbers).
+**More than five or six slices, several shares close in size**, or a need to compare two wholes — switch to bars.
 
-**When not to use it:** More than five or six slices, several shares close in size, or a need to compare two wholes—switch to bars.
+### Bar and line charts (xychart)
 
-### Bar and line charts (xychart): comparisons and trends
-
-Categories on the x-axis, values on the y-axis—bars for comparison, lines for trends, and both can share one chart. My go-to for year-in-review posts and data comparisons.
+Categories on the x-axis, values on the y-axis: bars for comparison, lines for trends, and both can share one chart.
 
 ```mermaid
 xychart-beta
-    title "Posts per year (illustrative)"
-    x-axis [2021, 2022, 2023, 2024, 2025, 2026]
-    y-axis "Posts" 0 --> 60
-    bar [12, 18, 25, 31, 42, 48]
-    line [12, 18, 25, 31, 42, 48]
+    title "Monthly shop revenue (illustrative)"
+    x-axis ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    y-axis "Revenue (thousands)" 0 --> 60
+    bar [22,25,28,32,35,41,48,46,40,38,52,58]
+    line [22,25,28,32,35,41,48,46,40,38,52,58]
 ```
 
-**How to read it:** In the demo, the bars and the line are the same set of numbers drawn twice. The classic bar-chart trap—an axis that doesn't start at zero exaggerates differences—deserves a glance at the y-axis before anything else.
+**Which of these numbers is bigger, how one number moves over time** — it covers both: year-in-review posts, comparing a few sets of numbers, watching one metric move over time. For creators who don't write code it may be the lowest-barrier "real data chart" — list the numbers and it renders, in the site's theme colors.
 
-**When to use it:** Which of these numbers is bigger, how one number moves over time—it covers both: year-in-review posts (the demo is posts per year), comparing a few sets of numbers, watching one metric move over time. For creators who don't write code it may be the lowest-barrier "real data chart"—list the numbers and it renders, in the site's theme colors.
+**Past a dozen or so data points**, or once you need scatter plots or stacked series, take it to a proper charting tool, export an image, and paste that in.
 
-**When not to use it:** Past a dozen or so data points, or once you need scatter plots or stacked series, take it to a proper charting tool, export an image, and paste that in.
+One habit is worth forming: check whether the y-axis starts at zero. A bar chart with a truncated axis turns small differences into dramatic ones, and glancing at the scale matters more than reading the bars.
 
-### Quadrant chart: prioritizing on two axes
+### Quadrant chart
 
-Two axes slicing the plane into four regions; each item lands by its two coordinates. Good for "which of these many things should I do first"—lay effort against value and the answer often surfaces on its own.
+Two axes slicing the plane into four regions; each item lands by its two coordinates.
+
+It comes from the 2×2 matrix commonly used in management: two axes, one dimension each. The same batch of things listed in a table lies flat; dropped into a quadrant, it gains position — one glance tells who sits where.
 
 ```mermaid
 quadrantChart
-    title Topic priority
+    title What to do this weekend
     x-axis "Low effort" --> "High effort"
-    y-axis "Low value" --> "High value"
-    quadrant-1 "Worth doing properly"
+    y-axis "Not fun" --> "Fun"
+    quadrant-1 "Worth planning properly"
     quadrant-2 "Do it right away"
-    quadrant-3 "Quick notes"
-    quadrant-4 "Drop it"
-    "Tool quick tips": [0.25, 0.75]
-    "Long deep dives": [0.7, 0.9]
-    "Hot takes": [0.4, 0.5]
-    "Rewriting old posts": [0.6, 0.65]
+    quadrant-3 "Get it out of the way"
+    quadrant-4 "Skip it"
+    "A movie": [0.2, 0.75]
+    "A hike": [0.7, 0.9]
+    "Deep cleaning": [0.65, 0.25]
+    "Cooking class": [0.55, 0.6]
 ```
 
-**How to read it:** Two axes, each one dimension, slicing the plane into four regions; each item is given a subjective score on both and lands as a point. The four quadrants can be named—in the demo, the top-right one is "Worth doing properly": high effort, high value. The same batch of things listed in a table lies flat; dropped into a quadrant, it gains position—one glance tells who sits where.
+**Weigh a pile of things on two dimensions** and the trade-off often surfaces on its own: topic priority (effort × value), tool selection (cost × benefit), showing the team "why this one first" in one picture. In review meetings there's another use: treat the axes as a whiteboard and plot items together with the team — the plotting itself is the discussion.
 
-**When to use it:** Weigh a pile of things on two dimensions and the trade-off often surfaces on its own: topic priority (effort × value), tool selection (cost × benefit), showing the team "why this one first" in one picture. In review meetings there's another use: treat the axes as a whiteboard and plot items together with the team—the plotting itself is the discussion. Throw the to-do list in, and "do it right away" and "drop it" sort themselves. My own topic trade-offs are plotted here (illustrative coordinates).
+**A third consideration breaks it** — two dimensions are its ceiling. Too many items pile into a blob, and nobody reads a twenty-point quadrant.
 
-**When not to use it:** A third consideration breaks it—two dimensions are its ceiling. Too many items pile into a blob—nobody reads a twenty-point quadrant.
+### User journey map
 
-### User journey: the ups and downs of an experience
+An experience laid out in stages with a score per step; the score's rise and fall is the experience's rise and fall.
 
-An experience laid out in stages with a score per step; the score's rise and fall is the experience's rise and fall. Good for usage retrospectives and designing a reader's path.
+It comes from service design and experience mapping, which took shape in the 1990s. Rather than ordering steps, it groups rows into stages, with one action per row, followed by a score (0–10) and the role, and one row can carry several roles.
 
 ```mermaid
 journey
-    title Reading a long article
-    section Discovery
-      Spot the title on the timeline: 3: Reader
-      Click through: 4: Reader
-    section Reading
-      Read the body: 5: Reader
-      Hit a diagram: 5: Reader
-      Tap a glossary link: 4: Reader
-    section Wrap-up
-      Read the closing notes: 5: Reader
-      Share or bookmark: 4: Reader
+    title Getting a document at a public office
+    section Arrival
+      Take a number: 4: Applicant
+      Wait in line: 2: Applicant
+    section Counter
+      Submit forms: 4: Applicant
+      Told a page is missing: 1: Applicant
+    section Finish
+      Return and collect: 5: Applicant
 ```
 
-**How to read it:** Rows are grouped into stages; each row is one action, followed by a score (0–10) and the role, and one row can carry several roles. When reading the scores joined into a curve, look for two positions first: the highest score tells you which moment to amplify; the lowest tells you what to fix next.
+**An experience from start to finish, and how each step felt**: a reader's path through an article, a service-design walkthrough, showing the team where exactly the user got annoyed. The subject isn't limited to software users — an audience leaving a talk, a customer completing a purchase all work.
 
-**When to use it:** An experience from start to finish, and how each step felt—a reader's path through an article, a service-design walkthrough, showing the team where exactly the user got annoyed: all of these lay out naturally as a journey. The subject isn't limited to software users—an audience leaving a talk, a customer completing a purchase all work. A reader's experience with this post runs roughly along this line (the scores are illustrative).
+**A flow with several roles on stage at once** needs a swimlane flowchart.
 
-**When not to use it:** A flow with several roles on stage at once it can't express—use a swimlane flowchart.
+When reading the scores joined into a curve, look for two positions first: the highest score tells you which moment to amplify; the lowest tells you what to fix next. The scores are subjective, but having to assign one forces a stance on each step.
 
-### Class diagram: the roles in a system and their relations
+### UML class diagram
 
-An object-oriented structural view: which classes exist, what members they carry, how they depend on each other. Good for explaining software structure and modeling systems. The one below is the cast of this very migration.
+An object-oriented structural view: which classes exist, what members they carry, how they depend on each other.
+
+It is a structural diagram from UML, developed for object-oriented modeling in the 1990s. One box is one class: attributes on top, methods below, `+` for public, `-` for private, and the lightest arrows are dependencies.
 
 ```mermaid
 classDiagram
-    class Post {
-        +String body
-        +String lang
+    class Reader {
+        +String name
+        +borrow()
     }
-    class rehypeMermaidBlock {
-        <<rehype plugin>>
+    class Book {
+        +String title
+        +String status
     }
-    class MermaidLazy {
-        +setupMermaidLazy()
-        +mountPele()
+    class Loan {
+        +Date dueDate
     }
-    class Pele {
-        +render() String
-        +mount() void
-    }
-    Post --> rehypeMermaidBlock : at build time
-    rehypeMermaidBlock --> MermaidLazy : emits placeholder
-    MermaidLazy --> Pele : calls render
-    note for Pele "The open-source diagram engine from Obsidian"
+    Reader --> Loan : creates
+    Book --> Loan : refers to
+    note for Loan "A loan connects one reader to one book"
 ```
 
-**How to read it:** One box is one class: attributes on top, methods below, and the `+` before a member is UML's visibility mark (public); `-` is private.
+**Which roles exist, what each carries, how they connect** — explaining a system's static structure, or drawing the roles of a complex topic (concepts, institutions, stakeholders) as boxes and lines. Before showing it to non-software readers, add one line: "boxes are roles, arrows are relationships."
 
-Arrows between boxes are relations. The demo uses the lightest kind—the dependency arrow; UML has a whole heavier vocabulary—inheritance, composition, aggregation—for "who owns whom, who inherits from whom."
+It **draws static structure only**. Who calls whom when, how messages travel, and how states change are left to sequence and state diagrams.
 
-The small text hung beside a box is a note—the one on Pele in the demo is its origin.
+### State diagram
 
-**When to use it:** Which roles exist, what each carries, how they connect—explaining a system's static structure, or drawing the roles of a complex topic (concepts, institutions, stakeholders) as boxes and lines, all come within its reach. The demo above is this migration's architecture at a glance: a post gets marked by the rehype plugin at build time, a placeholder stays in the page, and when it scrolls into view MermaidLazy calls Pele to render. Before showing it to non-software readers, add one sentence: "boxes are roles, arrows are calls."
+A state-machine view: where it starts, which states it passes through, which events trigger transitions, where it ends.
 
-**When not to use it:** It draws static structure only—who calls whom when, how messages travel, how states change, it leaves entirely to sequence and state diagrams.
-
-### State diagram: the life stages of a thing
-
-A state-machine view: where it starts, which states it passes through, which events trigger transitions, where it ends. Good for anything with a lifecycle—like an article, from spark to archive.
+It has its roots in 1950s state machines. David Harel proposed Statecharts in 1987 as a visual formalism for complex systems, and the idea was later folded into UML. Rounded boxes are states, arrows are transitions, and words on an arrow name the triggering event; the solid dots mark start and end.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idea
-    Idea --> Draft : start writing
-    Draft --> Revision : reread
-    Revision --> Draft : not satisfied
-    Revision --> Ready : finalized
-    Ready --> Published : build
-    Published --> Archived : six months later
-    Archived --> [*]
+    [*] --> Ordered
+    Ordered --> PickedUp : Courier collects
+    PickedUp --> InTransit : Leaves the depot
+    InTransit --> OutForDelivery : Reaches local office
+    OutForDelivery --> Delivered : Signed for
+    OutForDelivery --> Returned : Refused
+    Returned --> [*]
+    Delivered --> [*]
 ```
 
-**How to read it:** Rounded boxes are states (the states an article can be in: idea, draft, revision…), arrows are transitions, and the words on an arrow are the triggering event; the solid dots mark start and end.
+**Which states a thing passes through, and how it moves from one to the next**: an article from idea to archive, an order from payment to delivered, a feature from experiment to production.
 
-It's the closest cousin of the flowchart, and the easiest to confuse with it: a flowchart's box is "doing a thing," a state diagram's box is "being in a state"; the flowchart's diamond branch is, in the state diagram, the same state receiving different events and flowing to different places.
+**Without a clear notion of state**, and with just steps in order, a flowchart is more natural.
 
-Pay attention to arrows that point backward—"not satisfied, back to draft" is a loop, and the loops are where the workflow most wants optimizing.
+The easiest distinction from a flowchart: a flowchart's box is an action, a state diagram's box is a condition. Look specifically for arrows that point backward — refusals, returns, expirations, and rejections are the loops where a process most needs repair.
 
-The small text beside a state is a note—handy for saying how a state is judged.
+### Git graph
 
-**When to use it:** Which states a thing passes through, and how it moves from one to the next—an article from idea to archive, an order from payment to delivered: lifecycles like that are its home turf. Before designing a process, list the states the thing goes through—edge cases (rejected, expired, rolled back) surface on their own. Using "article states" for the demo was deliberate: for a content creator, the content pipeline is the state machine closest to home.
+Branches, commits, and merges drawn as a picture.
 
-**When not to use it:** If there's no clear notion of state and it's just steps in order, a flowchart is more natural. And it tracks exactly one object—several objects influencing each other with messages flying back and forth belongs to a sequence diagram.
-
-### Git graph: a repository's commit and merge history
-
-Branches, commits, and merges drawn as a picture. Good for explaining collaboration flows in tutorials, or showing in release notes how a change landed on the main branch. The one below is this migration's branch history, with routine commits omitted.
+It comes directly from Git version control. Git was created by Linus Torvalds in 2005, and a Git graph draws commits, branches, and merges as lines: each row is a branch, dots are commits, horizontal position is order, and where two lines come together is a merge.
 
 ```mermaid
 gitGraph
-    commit id: "routine build"
-    commit id: "dependency updates"
-    branch dev/pele-diagrams
-    checkout dev/pele-diagrams
-    commit id: "Adopt Pele"
-    commit id: "Theme adaptation"
-    commit id: "Full-type verification"
+    commit id: "First draft"
+    branch alice
+    checkout alice
+    commit id: "Add section 1"
     checkout main
-    merge dev/pele-diagrams id: "Switch diagram engine"
+    branch bob
+    checkout bob
+    commit id: "Add section 2"
+    checkout main
+    merge alice id: "Merge Alice"
+    merge bob id: "Merge Bob"
 ```
 
-**How to read it:** Each row is a branch, dots are commits, and horizontal position is order—follow the main line left to right and you've read the repository's story; where two lines come back together is a merge.
+**"A line grows out, then flows back in"** — the collaboration story is what it tells best: teaching Git workflows in tutorials (how branches open, how they merge), showing in release notes how a change landed on the trunk, explaining to a collaborator "why this one gets its own branch."
 
-**When to use it:** "A line grows out, then flows back in"—the collaboration story is what it tells best: teaching Git workflows in tutorials (how branches open, how they merge), showing in release notes how a change landed on the trunk, explaining to a collaborator "why this one gets its own branch." It's also the entry point for explaining Git to non-technical readers: understand the picture first, and the commands get much easier. This site's convention—one branch per topic, merged after verification—is exactly what this diagram shows.
+It gives you **no date or duration precision** — the horizontal axis is order, not a calendar.
 
-**When not to use it:** It promises no date or duration precision—the horizontal axis is order, not a calendar.
+It is also a gentle way to explain version control to someone who has never used Git. Seeing two lines grow out and come back together before learning the commands makes "nothing got lost" much easier to believe.
 
-### Swimlane: a flow across roles
+### Swimlane diagram
 
 A flowchart with the "who's responsible" dimension added: each role gets its own lane, draws its own steps inside it, and the handoffs stand out at a glance.
 
+It took shape in business process modeling and UML activity diagrams in the 1990s. Each role owns a lane, arrows still mean order, and the steps crossing a lane are the handoffs.
+
 ```mermaid
 swimlane-beta LR
-    subgraph Writer
-        draft[Draft] --> polish[Polish]
+    subgraph Patient
+        register[Register] --> wait[Wait]
+        pay[Pay] --> collect[Collect medicine]
     end
-    subgraph Editor
-        review[Review]
+    subgraph Doctor
+        diagnose[Examine and prescribe]
     end
-    subgraph Platform
-        publish[Schedule publish]
+    subgraph Cashier
+        charge[Charge]
     end
-    polish --> review
-    review -->|approved| publish
-    review -->|sent back| draft
+    wait --> diagnose
+    diagnose -->|Prescription| charge
+    charge --> pay
 ```
 
-**How to read it:** The vertical strips are lanes, one per role; arrows still mean order, and the steps to watch are the ones that cross a lane—every crossing is a handoff.
+**Any process where several people or systems each own a stretch** fits. Where work stalls longest, where things bounce back and forth — the picture shows it faster than prose ever will.
 
-**When to use it:** Any process where several people or systems each own a stretch. Where work stalls longest, where things bounce back and forth—the picture shows it faster than prose ever will.
+**A solo process from start to finish** doesn't need lanes; a plain flowchart does the job.
 
-**When not to use it:** A solo process from start to finish doesn't need lanes—a plain flowchart does the job.
-
-### Sankey: where the quantities come from and go
+### Sankey diagram
 
 The diagram for "flows": how a total splits apart and gathers back, with the width of each line carrying the amount.
+
+It is named after Henry Sankey, who in the late nineteenth century used line width to show energy flowing through a steam engine; today it is common in energy, budget, and traffic analysis. Rectangles are nodes, wider lines carry larger amounts, and reading left to right shows where a total ends up.
 
 ```mermaid
 sankey
 
-Writing time,Article body,40
-Writing time,Diagrams,15
-Writing time,Research,10
-Article body,Finished draft,40
-Research,Finished draft,5
-Research,Diagrams,5
-Diagrams,Finished draft,15
+Income,Rent,40
+Income,Food,25
+Income,Savings,20
+Income,Transport,15
+Food,Groceries,15
+Food,Dining out,10
 ```
 
-**How to read it:** Each rectangle is a node, and the wider the line, the bigger the amount—follow it left to right to see where a total comes from and where it drains to. This is a true week of my writing time.
+**"Where did the time go," "how is the budget split," "which pages does the traffic enter by and leave to"** — any income, outflow, or allocation question.
 
-**When to use it:** "Where did the time go," "how is the budget split," "which pages does the traffic enter by and leave to"—any income, outflow, or allocation question.
+**Shares without a direction** read better as a pie; and once nodes multiply, the lines tangle into spaghetti.
 
-**When not to use it:** Shares without a direction to them read better as a pie; and once nodes multiply, the lines tangle into spaghetti.
-
-### Radar: scoring a few things on many dimensions
+### Radar chart
 
 How do you compare a few things when each has strengths and weaknesses? Score each on the same set of dimensions, and you get a radar chart.
 
+It took shape in the mid twentieth century for multi-variable comparison, also called a spider or star chart. Each point of the star is a dimension, and distance from the center is the score; each object closes into a shape — the shape is its "capability profile," and lopsidedness shows instantly.
+
 ```mermaid
 radar-beta
-    title Two topic directions compared
-    axis demand["Reader demand"], depth["Content depth"], ease["Ease of writing"], fresh["Freshness"]
-    curve a["Direction A"]{4, 5, 3, 2}
-    curve b["Direction B"]{3, 3, 4, 5}
+    title Two phones compared
+    axis price["Price"], battery["Battery"], camera["Camera"], screen["Screen"], feel["Feel"]
+    curve a["Model A"]{5, 4, 3, 4, 4}
+    curve b["Model B"]{3, 5, 5, 3, 3}
     graticule polygon
     max 5
 ```
 
-**How to read it:** Each point of the star is a dimension, and distance from the center is the score; each object closes into a shape—the shape is its "capability profile," and lopsidedness shows instantly.
+**Comparing two or more things that were scored on several dimensions**: tool selection, proposal comparisons, skill inventories.
 
-**When to use it:** Comparing two or more things that were scored on several dimensions: tool selection, proposal comparisons, skill inventories.
+**Fewer than three dimensions** can't close a shape; and if the reader only cares about one overall score, a single number beats a picture.
 
-**When not to use it:** Fewer than three dimensions can't close a shape; and if the reader only cares about one overall score, a single number beats a picture.
+Use the shape to look for specialization rather than to compute a winner — two options with nearly the same total can suit completely different people.
 
-### Treemap: shares nested inside shares
+### Treemap chart
+
+For shares with more than one layer. A pie flattens one layer; a treemap nests as deep as the data goes — budgets, time, storage all fit.
+
+It was proposed by Ben Shneiderman in 1992 as a space-filling way to show hierarchy. The whole rectangle is everything, area is share, and a large block subdivided into smaller ones is a category split into subcategories.
 
 ```mermaid
 treemap-beta
-    "A week of time"
-        "Writing"
-            "Article body": 12
-            "Diagrams": 6
-        "Maintenance"
-            "Comment replies": 3
-            "Link fixes": 1
-        "Learning"
-            "Reading docs": 4
-            "Studying examples": 2
+    "Monthly spending"
+        "Housing"
+            "Rent": 35
+            "Utilities": 5
+        "Food"
+            "Groceries": 15
+            "Dining out": 10
+        "Transport": 10
+        "Other": 25
 ```
 
-**How to read it:** The whole rectangle is everything, and area is share; a big block cut into smaller blocks is a category split into subcategories—"writing took 18 hours, 6 of them diagrams" reads off at a glance.
+**When a composition needs two or more layers**: household spending split into categories, then categories into line items — budgets, time, and storage all fit.
 
-**When to use it:** When the shares have more than one layer. A pie chart flattens one layer; a treemap nests as deep as the data goes—budgets, time, storage all fit.
+**Exact readings are not its strength**, since the eye judges area poorly; leave rankings to bars.
 
-**When not to use it:** When exact numbers matter—the eye reads area poorly; hand rankings to bars.
+### Venn diagram
 
-### Venn: the overlaps between sets
+Two or three sets that partly overlap and partly stand alone, drawn as overlapping circles; locate your target in a region, and the thing has defined itself.
+
+It was formalized by John Venn in 1880, building on earlier Euler diagrams. Each circle is a set, and where circles overlap is "counts as both."
 
 ```mermaid
 venn-beta
-    title What's worth building
-    set A["Desirable"]
-    set B["Feasible"]
-    set C["Viable"]
-    union A,B["Attractive"]
-    union A,C["Passion work"]
-    union B,C["Grunt work"]
-    union A,B,C["Worth building"]
+    title Choosing a major
+    set A["Interested"]
+    set B["Admittable"]
+    set C["Good prospects"]
+    union A,B["Enjoyable and reachable"]
+    union A,C["Liked but competitive"]
+    union B,C["Easy to enter, dull later"]
+    union A,B,C["Worth applying"]
 ```
 
-**How to read it:** Each circle is a set, and where circles overlap is "counts as both"—locate your target in a region, and the thing has defined itself.
+**Two or three sets that partly overlap and partly stand alone**; the classic is "desirable × feasible × viable."
 
-**When to use it:** Two or three sets that partly overlap and partly stand alone; the classic is "desirable × feasible × viable."
+**Past three sets** the circles tangle into mush; a table does better.
 
-**When not to use it:** Past three sets the circles tangle into mush—a table does better.
+Naming the single-circle regions is what turns three circles into a decision: anything sitting only in "interested" is usually passion, anything only in "admittable" makes for a long few years.
 
-### Ishikawa: causes laid out on a skeleton
+### Ishikawa (fishbone) diagram
 
-A bad outcome usually has a pile of causes hanging behind it—a fishbone gives them a skeleton.
+A bad outcome usually has a pile of causes hanging behind it — a fishbone gives them a skeleton.
+
+It is a cause-and-effect chart that Kaoru Ishikawa promoted in Japanese manufacturing in the 1960s, which is why it is also called an Ishikawa diagram. The problem sits at the head, categories on the big bones, specific causes on the small branches.
 
 ```mermaid
 ishikawa-beta
-    Nobody finishes the article
-    Title
-        Doesn't match the content
-        Flat, no information
-    Opening
-        Too much runway
-        Doesn't say what you get
-    Body
-        Paragraphs too long
-        No diagrams
-        No subheadings
-    Reader
-        Reading long posts on a phone
+    Always late in the morning
+    Alarm
+        Set too late
+        Snoozed
+    Commute
+        Traffic jams
+        Long wait for the bus
+    Morning routine
+        Looking for keys
+        Cooking breakfast
+    Weather
+        Rain slows walking
 ```
 
-**How to read it:** The head is the problem to explain, each big bone is a category of causes, and the small branches on each bone are the specific ones—group first, then fill in details.
+For **post-mortems of a bad result** — the "why did this happen" question — a room full of scattered causes falls into place once hung on the skeleton.
 
-**When to use it:** Post-mortems of a bad result—the "why did this happen" question. A room full of scattered causes falls into place once hung on the skeleton.
+**When the causes chain into each other**, one triggering the next, a fishbone can't hold the sequence; that's flowchart territory.
 
-**When not to use it:** When the causes chain into each other, one triggering the next, a fishbone can't hold the sequence—that's flowchart territory.
+### Cynefin framework
 
-### Cynefin: read the situation first, pick the playbook second
+Four domains of situations, each calling for a completely different set of moves.
+
+It was proposed by Dave Snowden during knowledge-management research at IBM. Each domain is a kind of situation — "follow the procedure," "ask an expert," "try and see," "stop the bleeding first." The arrows are movement between situations: what looked like routine turns into an incident; what needed experimenting settles into a process.
 
 ```mermaid
 cynefin-beta
-    title Sorting the things on my plate
+    title Sorting household tasks
     clear
-        "Weekly publishing schedule"
+        "Change a light bulb"
+        "File an expense claim"
     complicated
-        "Swap the diagram engine"
+        "Fix a leaky pipe"
+        "File taxes"
     complex
-        "Picking next month's topics"
+        "Renovate a room"
+        "Choose a school"
     chaotic
-        "The site suddenly won't load"
+        "A pipe bursts"
     clear --> chaotic : "Overconfidence turns routine into incident"
-    complex --> clear : "A pattern emerges and becomes process"
+    complex --> clear : "A pattern emerges and becomes a checklist"
 ```
 
-**How to read it:** Each domain is a kind of situation—"follow the procedure," "ask an expert," "try and see," "stop the bleeding first." The arrows are movement between situations: what looked like routine turns into an incident; what needed experimenting settles into a process.
+**When a pile of problems needs sorting before you know which playbook to run**, use it: whether a new project should start with research or a prototype, whether a recurring team argument needs an expert or just an experiment, whether an outage and a routine release deserve the same process — the answer depends on which domain the problem sits in.
 
-**When to use it:** When a pile of problems needs sorting before you know which playbook to run—different domains call for completely different moves.
+But it **sorts the situations without handing you the answer**; the actual solution still comes from other tools.
 
-**When not to use it:** It sorts the situations; it doesn't hand you the answer. The actual solution still comes from other tools.
+What it prevents is applying one playbook to everything. Many disagreements are not about who is right, but about which domain the problem sits in.
 
-### Wardley map: the value chain and where it's drifting
+### Wardley map
+
+A value chain laid out by proximity to the user and degree of standardization.
+
+It was introduced by Simon Wardley. Higher on the vertical axis means closer to the user's eyes; further right means more standardized, more purchasable. The lines are the value chain — follow them to see who props up whom. The dashed line marks a component drifting toward commodity.
 
 ```mermaid
 wardley-beta
-    title An indie blog's value chain
+    title The value chain of three meals a day
 
-    anchor "Readers" [0.90, 0.95]
+    anchor "A meal on the table" [0.90, 0.95]
 
-    component "Articles" [0.75, 0.75]
-    component "Topic ideas" [0.45, 0.50]
-    component "Material" [0.30, 0.60]
-    component "Writing tools" [0.45, 0.30]
-    component "Static hosting" [0.85, 0.15]
+    component "Cooking" [0.40, 0.70]
+    component "Grocery shopping" [0.55, 0.50]
+    component "Meal kits" [0.70, 0.45]
+    component "Delivery" [0.85, 0.25]
 
-    "Readers" -> "Articles"
-    "Articles" -> "Topic ideas"
-    "Articles" -> "Material"
-    "Topic ideas" -> "Material"
-    "Articles" -> "Writing tools"
-    "Writing tools" -> "Static hosting"
+    "A meal on the table" -> "Cooking"
+    "A meal on the table" -> "Meal kits"
+    "A meal on the table" -> "Delivery"
+    "Cooking" -> "Grocery shopping"
 
-    evolve "Writing tools" 0.85
+    evolve "Cooking" 0.85
 ```
 
-**How to read it:** Higher on the vertical axis means closer to the user's eyes; further right means more standardized, more purchasable. The lines are the value chain—follow them to see who props up whom. The dashed line marks a component drifting toward commodity, the way writing tools are being pulled right by AI.
+**In planning**, to see which link of the chain you're standing on and whether that link is about to be swallowed by a commodity: whether to keep tuning a writing tool or just buy an existing SaaS, whether to build topic selection yourself or hand it to AI, and whether a capability that is drifting toward commodity still deserves investment.
 
-**When to use it:** In planning, to see which link of the chain you're standing on and whether that link is about to be swallowed by a commodity—strategy talks, build-vs-buy calls.
+**Everyday content explanation doesn't need it**; strip away the evolution angle and it's just an ordinary dependency diagram.
 
-**When not to use it:** Everyday content explanation doesn't need it; strip away the evolution angle and it's just an ordinary dependency diagram.
+Seen that way, it helps decide what deserves to stay in your own hands — whatever is being pulled quickly toward commodity rarely deserves more effort.
 
-That's all twenty. Beyond these, Pele also supports organization charts, ER diagrams, and more—describe what you want to an AI and it can draw these too, using the same syntax.
+That is twenty types, and Pele supports many more. When an unfamiliar one appears, asking what question it answers for the reader is more useful than memorizing every name.
 
-## How to Pick a Diagram for Your Content
+## How to Choose the Right Diagram for Your Content
 
-Twenty types in one pass—time to wrap up. This section has no new demos, only one point: **don't start from "which types can I draw"; start from "what do you want the reader to understand."** Before drawing, answer one question—which question does this diagram answer for the reader? Write that question down as a single sentence and pin it beside your draft; the diagram type is just the shape of that sentence's answer. Most of the time, once the question is written down, the diagram has already chosen itself.
+The twenty sections above already map scenarios to types. One check comes before all of them: **write down the single question the diagram answers for the reader, then choose the shape.**
 
-Lay the common questions out, and most everyday diagram decisions fall into just these:
+"What comes first, what comes next" settles into a flowchart. "Who is waiting on whose reply" settles into a sequence diagram. Most indecision comes from skipping the question and reaching for a type name too early.
 
-**"What are the steps of this thing?"** — Flowchart.
+Three habits help.
 
-**"How do the messages travel back and forth, and between whom?"** — Sequence diagram; merge participants before drawing once they pile up.
+List the content before choosing a diagram. Put the points in writing and look at their natural shape: steps point to flowcharts, hierarchy to mindmaps, numbers to comparisons, two dimensions to a quadrant. If the list won't come out, the thinking isn't ready yet.
 
-**"How does this idea split up?"** — Mindmap; drop it the moment you need order or causality.
+One diagram answers one question. Asking one picture to show both a flow and its shares leaves the reader remembering neither; draw two and connect them with prose.
 
-**"When did this happen?"** — Timeline, order not duration; switch to a Gantt chart when dependencies and parallel tracks appear.
+Start with the simplest form. If a flowchart tells the story, don't reach for a class diagram; if a timeline suffices, don't set up a Gantt. Readers have default readings for arrows and circles, so simpler forms need less explanation.
 
-**"How are the tasks scheduled, and how far along?"** — Gantt chart.
+Reading diagrams has a short order too: find the direction of flow, then the legend, then the axis ranges and units.
 
-**"How much does each part take?"** — Pie chart, two or three big slices are enough; switch to bars when categories multiply.
+## Wrapping Up: One Diagram Engine, Twenty Chart Types
 
-**"How do the numbers compare, and where's the trend?"** — Bar and line charts; hand dense points and many series to a proper charting tool.
+For readers, this update means better-looking diagrams, colors that belong to the site, light and dark themes switching together, and no horizontal overflow on phones.
 
-**"Which of these many things first?"** — Quadrant chart; retreat to a list when a third consideration arrives.
+For me, the change is more tangible. I still open Obsidian, write a mermaid block, and paste the draft into the blog. I no longer wonder whether it will come out looking different; the whole re-rendering routine is gone, and the dependencies are lighter.
 
-**"Where was this experience good or bad?"** — User journey; switch to a swimlane for several parallel roles.
+There was one gain I didn't plan for: to verify every type, I actually drew all twenty of them. I came into this knowing only flowcharts and mindmaps. That little diagram course may end up helping my daily writing as much as the engine switch itself.
 
-**"Which roles live in the system?"** — Class diagram.
-
-**"Which stage is this thing in?"** — State diagram; several objects interacting is sequence-diagram territory.
-
-**"How did this change reach the repository?"** — Git graph.
-
-**"Which stretch belongs to which role?"** — Swimlane; once handoffs multiply, it beats a flowchart.
-
-**"Where does this quantity flow from and to?"** — Sankey.
-
-**"Which of these things is stronger overall?"** — Radar; too few or too many dimensions distort it.
-
-**"How do shares nest inside shares?"** — Treemap; a single layer belongs to a pie.
-
-**"How do these things overlap?"** — Venn; past three sets it can't hold together.
-
-**"What caused this bad outcome?"** — Ishikawa.
-
-**"What kind of situation is this problem?"** — Cynefin.
-
-**"Should this link be built or bought?"** — Wardley map.
-
-There's a quick rule for choosing, and a small rule for reading: first find the direction (where does the information flow), then the legend (what do the colors and shapes each stand for), and finally check the values and units (the axis range, what the scores measure). Every "how to read it" paragraph in this chapter, taken apart, is those three things.
-
-If you're still unsure, three fallback habits:
-
-First, **write the list, then pick the diagram**. Put what you want to express into bullet points and look at their natural shape: steps point to flowcharts; hierarchy points to mindmaps; numbers point to comparisons; exactly two dimensions point to a quadrant. Most choosing struggles disappear once the content sits in black and white. And if the list won't come out, the content probably isn't thought through yet—what needs patching then is the thinking, not the diagram type.
-
-Second, **one diagram answers one question**. A diagram that tries to show both a flow and its shares leaves the reader remembering neither; draw two diagrams and bridge them with prose. The twenty demos in this post each standing alone is this principle applied directly—each diagram answers exactly one question for me.
-
-Third, **start with the simplest one**. If a flowchart tells the story, don't reach for a class diagram; if a timeline suffices, don't set up a Gantt. Readers have default readings for simple forms—an arrow is a direction, a circle is a node; the simpler it is, the less explaining it needs. This whole migration story never needed more than these twenty—and the ones readers actually revisit are the simplest few.
-
-One last thing: picking up diagrams feels like "one more tool" at first, and with use, more like "one more way to check your thinking." Once a diagram is drawn, the missing links, the detours, the priorities that don't hold—they all surface on their own. That's the biggest gain from this round of catch-up—**a diagram is expression, and a thinking scaffold too.**
-
-And this question list grows: beyond the twenty, Pele supports thirty-plus types, each answering some question of its own. Next time you meet a new type in the docs, first ask what question it answers for you, then decide whether it earns a place in your toolbox.
-
-## Wrapping Up
-
-For readers, this update means: better-looking diagrams, colors that blend with the site's own palette, seamless light/dark theming, and no more horizontal overflow on phones (over-wide diagrams reflow or sit inside a scrollable strip).
-
-For me, it's one less thing to carry: **Obsidian and the blog finally show the same picture.** While writing, I no longer wonder "how will this look when pasted onto the blog"; on the maintenance side, a whole re-rendering routine is gone; and the dependencies got lighter too.
-
-The update also came with an unplanned bonus: to run the full-coverage verification, I used all twenty types one by one—and this make-up "diagram course" may end up helping my daily content work as much as the engine switch itself.
-
-If any diagram looks off while you browse, or there's a type you'd like to see that hasn't shown up on the site yet, tell me.
+A diagram is both a way to express an idea and a way to check it. If any diagram renders incorrectly, or a type you'd like to see is missing, tell me.
 
 ---
 
