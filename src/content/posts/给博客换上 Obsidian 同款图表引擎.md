@@ -14,7 +14,7 @@ abbrlink: obsidian-pele-diagrams
 ![封面：常用图表的缩略图排成三排卡片，最右侧一条竖轨是状态图](./_images/给博客换上%20Obsidian%20同款图表引擎-1797756526842.png)
 
 > [!NOTE] AI 辅助创作披露
-> 本文基于作者真实经历独立完成，文字内容与图表设计为原创；代码迁移部分由 DeepSeek Harness 负责具体编写，作者提供需求、验证标准与最终审核。
+> 本文以作者的真实经历、原始稿件与判断为基础；文字经 DeepSeek Harness 辅助整理、改写与校对，作者负责最终审校。图表方案与实测由作者完成；代码迁移部分由 DeepSeek Harness 编写，作者提供需求、验证标准与最终审核。
 
 ## 这次更新了什么
 
@@ -366,6 +366,7 @@ classDiagram
 
 ```mermaid
 stateDiagram-v2
+    direction LR
     [*] --> 已下单
     已下单 --> 已揽收 : 快递员取件
     已揽收 --> 运输中 : 发往目的地

@@ -11,7 +11,7 @@ toc: true
 abbrlink: obsidian-pele-diagrams
 ---
 
-> **AI Disclosure:** The written content and diagram design in this article are original by the author. For the code migration, DeepSeek Harness handled the specific implementation; the author provided requirements, verification criteria, and final review.
+> **AI Disclosure:** This article is based on the author's own experience, original draft, and judgment. The text was organized, rewritten, and proofread with assistance from DeepSeek Harness; the author is responsible for the final review. The diagram concepts and hands-on checks were the author's; for the code migration, DeepSeek Harness handled the implementation, with requirements, verification criteria, and final review from the author.
 
 ![Cover: Pele diagram engine chart types — a gallery of twelve diagram-type cards with a tall state-diagram rail on the far right](./_images/diagram-engine-cover-en.png)
 
@@ -365,6 +365,7 @@ A delivery parcel is the clearest case: ordered, picked up, in transit, out for 
 
 ```mermaid
 stateDiagram-v2
+    direction LR
     [*] --> Ordered
     Ordered --> PickedUp : Courier collects
     PickedUp --> InTransit : Leaves the depot
