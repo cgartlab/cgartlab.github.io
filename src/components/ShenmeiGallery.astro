@@ -114,7 +114,9 @@ function getThumbnail(post: Post): string | null {
   }
 }
 
-/* 网格：手机 2 列（作品墙宜密），平板以上 3 列 */
+/* 网格：手机 2 列，平板以上 2 列。
+   卡片宽度按「最宽标题一行能放下」定：16px 半粗的「审美提升 009/999 Wispher of God」
+   约 239px，2 列时卡片 340px（内容区 312px）够；3 列只有 219px 会把标题折成两行。 */
 .shenmei-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -123,7 +125,7 @@ function getThumbnail(post: Post): string | null {
 
 @media (min-width: 768px) {
   .shenmei-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
   }
 }
