@@ -140,7 +140,28 @@ minimumReleaseAgeExclude:
 #     2. picomatch 只在 astro 构建期做 glob 匹配，不进 dist 产物；
 #        触发需攻击者可控的 glob 模式，站点运行期不可达
 #   移除条件：picomatch 4.0.8 一经发布，改用 overrides 钉版并删除本条
+#
+# html-minifier-terser 2026-12-26 新发的一批 advisory（共 8 则，全部 <=8.0.0 受影响）：
+#   GHSA-8hjf-fpv2-qp3w —— quadratic processing time DoS（high）
+#   GHSA-fqqw-8w82-9whr —— template injection（high）
+#   GHSA-rhj3-8v7v-9x9v / GHSA-64vc-xmc6-68xc / GHSA-w94h-pxwq-2r67 /
+#   GHSA-8qm5-hj8f-2jcg / GHSA-xj2w-hgmw-33h3 / GHSA-xwg2-h89f-j6f4 —— 各类 XSS（moderate）
+#   引入路径（仅此一条）：astro-compress>html-minifier-terser（当前 7.2.0）
+#   为何现在不修：
+#     1. 修复版 8.0.1 截至 2026-12-30 仍未发布（npm latest 8.0.0，且 8.0.0 亦受影响），
+#        无可钉版本，overrides 写 >=8.0.1 会让 pnpm install 直接失败
+#     2. astro-compress 仅在 astro build 时做 HTML 压缩，依赖链不进构建产物；
+#        触发漏洞需攻击者可控的 HTML 输入，本站 HTML 来自自有 Markdown，运行期不可达
+#   移除条件：html-minifier-terser 8.0.1 一经发布，改用 overrides 钉版并删除本段 8 个 GHSA
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-8hjf-fpv2-qp3w
+    - GHSA-fqqw-8w82-9whr
+    - GHSA-rhj3-8v7v-9x9v
+    - GHSA-64vc-xmc6-68xc
+    - GHSA-w94h-pxwq-2r67
+    - GHSA-8qm5-hj8f-2jcg
+    - GHSA-xj2w-hgmw-33h3
+    - GHSA-xwg2-h89f-j6f4
