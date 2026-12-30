@@ -289,7 +289,9 @@ details[open] summary::before {
 	aspect-ratio: 4 / 5;
 	height: auto;
 	object-fit: cover;
-	border-radius: 0.5rem;
+	/* 与 /shenmei/ 卡片同一套 iOS 式连续圆角（corner-shape: squircle） */
+	border-radius: 0.75rem;
+	corner-shape: squircle;
 	-webkit-user-drag: none;
 	user-select: none;
 }

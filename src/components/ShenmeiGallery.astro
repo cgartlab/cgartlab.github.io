@@ -140,7 +140,10 @@ function getThumbnail(post: Post): string | null {
   display: block;
   transition: transform 0.3s ease;
   border: 1px solid color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 15%, transparent);
-  border-radius: 8px;
+  /* iOS 式连续圆角：corner-shape: squircle 把圆弧换成超椭圆曲线，
+     曲率在转角处连续过渡（不支持该属性的浏览器自动退回普通 border-radius） */
+  border-radius: 1rem;
+  corner-shape: squircle;
   overflow: hidden;
   background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-background)) 50%, transparent);
 }
@@ -155,11 +158,11 @@ function getThumbnail(post: Post): string | null {
   outline-offset: 2px;
 }
 
-/* 作品是竖图（1200×2400），缩略图保持 2:3 原比例、不裁切。
-   专栏墙的 16:10 会把竖图裁掉七成内容，而这里的主角就是作品本身。 */
+/* 缩略图统一 4:5，和文章里相册的画框一致（两处同一套视觉语言）。
+   图用 cover 裁切铺满，比例不随原图变化。 */
 .shenmei-thumbnail {
   width: 100%;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   position: relative;
   background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-background)) 30%, transparent);
