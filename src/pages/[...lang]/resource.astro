@@ -15,12 +15,16 @@ export async function getStaticPaths() {
 
 const currentLang = getLangFromLocale(Astro.currentLocale)
 const t = ui[currentLang]
+const isEnglish = currentLang === 'en'
 const termCount = glossary.length
 const glossaryUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}glossary/`
 // 审美提升系列：归资源页，不进文章列表。入口指向 /shenmei/ 缩略图墙。
 const shenmeiPosts = await getShenmeiPosts(currentLang)
 const seriesCount = shenmeiPosts.length
 const seriesUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}shenmei/`
+// 板块标题行右侧的条目数（期数改成显示在这里，不再拼进描述文案）
+const seriesMeta = seriesCount > 0 ? `${seriesCount} ${isEnglish ? 'entries' : '期'}` : undefined
+const glossaryMeta = `${termCount} ${isEnglish ? 'terms' : '条'}`
 ---
 
 <Layout
@@ -36,14 +40,18 @@ const seriesUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}she
   <div class="mt-6 lg:mt-10.5">
     <LinksList
       lang={currentLang}
+      pageTitle={t.resourcesTitle}
+      pageIntro={t.resourcesIntro}
       seriesTitle={t.seriesTitle}
-      seriesDesc={seriesCount > 0 ? `${t.seriesDesc}（${seriesCount} 期）` : t.seriesDesc}
+      seriesDesc={t.seriesDesc}
       seriesUrl={seriesUrl}
       seriesLinkText={t.seriesViewAll}
+      seriesMeta={seriesMeta}
       glossaryTitle={t.glossaryTitle}
       glossaryDesc={t.glossaryDesc.replace('{n}', String(termCount))}
       glossaryUrl={glossaryUrl}
       glossaryLinkText={t.glossaryViewAll}
+      glossaryMeta={glossaryMeta}
     />
   </div>
 </Layout>

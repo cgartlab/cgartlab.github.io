@@ -1,70 +1,123 @@
 ---
+import type { LinkItem } from '@/data/links'
 import LinkCard from '@/components/LinkCard.astro'
 import { linksData } from '@/data/links'
 import { getLangFromPath } from '@/i18n/lang'
 
 interface Props {
   lang?: string
+  pageTitle?: string
+  pageIntro?: string
   seriesTitle?: string
   seriesDesc?: string
   seriesUrl?: string
   seriesLinkText?: string
+  seriesMeta?: string
   glossaryTitle?: string
   glossaryDesc?: string
   glossaryUrl?: string
   glossaryLinkText?: string
+  glossaryMeta?: string
 }
 
 const lang = Astro.props.lang || getLangFromPath(Astro.url.pathname)
 const categories = linksData[lang as keyof typeof linksData] || linksData.zh
-const { seriesTitle, seriesDesc, seriesUrl, seriesLinkText, glossaryTitle, glossaryDesc, glossaryUrl, glossaryLinkText } = Astro.props
+const {
+  pageTitle,
+  pageIntro,
+  seriesTitle,
+  seriesDesc,
+  seriesUrl,
+  seriesLinkText,
+  seriesMeta,
+  glossaryTitle,
+  glossaryDesc,
+  glossaryUrl,
+  glossaryLinkText,
+  glossaryMeta,
+} = Astro.props
+
+interface EntrySection {
+  kind: 'entry'
+  title: string
+  desc?: string
+  url?: string
+  linkText?: string
+  meta?: string
+  event: string
+  open: boolean
+}
+interface LinksSection {
+  kind: 'links'
+  title: string
+  links: LinkItem[]
+  meta?: string
+  open: boolean
+}
+type Section = EntrySection | LinksSection
+
+// 依次：两个「入口」板块（系列、术语表，默认展开）+ 三组链接（默认折叠）。
+// 序号按这个顺序排 01–05；默认展开状态沿用改版前。
+const sections: Section[] = []
+if (seriesTitle) {
+  sections.push({ kind: 'entry', title: seriesTitle, desc: seriesDesc, url: seriesUrl, linkText: seriesLinkText, meta: seriesMeta, event: 'series-links-cta', open: true })
+}
+if (glossaryTitle) {
+  sections.push({ kind: 'entry', title: glossaryTitle, desc: glossaryDesc, url: glossaryUrl, linkText: glossaryLinkText, meta: glossaryMeta, event: 'glossary-links-cta', open: true })
+}
+for (const [category, links] of Object.entries(categories)) {
+  sections.push({ kind: 'links', title: category, links, meta: String(links.length), open: false })
+}
 ---
 
-
 <div class="links-container">
-  {
-    seriesTitle && (
-      <details class="links-section" open>
-        <summary class="links-category-title">{seriesTitle}</summary>
-        <div class="glossary-content">
-          {seriesDesc && <p class="glossary-desc">{seriesDesc}</p>}
-          {seriesUrl && seriesLinkText && (
-            <a href={seriesUrl} class="glossary-link" data-umami-event="series-links-cta">
-              {seriesLinkText}
-            </a>
-          )}
+  {(pageTitle || pageIntro) && (
+    <header class="links-head">
+      {pageTitle && <h1 class="links-heading">{pageTitle}</h1>}
+      {pageIntro && (
+        <div class="links-intro">
+          {/* 导语按空行分段；不能用 white-space: pre-line —— astro-compress 会把
+              产物里文本节点的 \n\n 压成空格，段落就并成一段了 */}
+          {pageIntro.split(/\n{2,}/).map(para => <p>{para}</p>)}
         </div>
-      </details>
-    )
-  }
-  {
-    glossaryTitle && (
-      <details class="links-section" open>
-        <summary class="links-category-title">{glossaryTitle}</summary>
-        <div class="glossary-content">
-          {glossaryDesc && <p class="glossary-desc">{glossaryDesc}</p>}
-          {glossaryUrl && glossaryLinkText && (
-            <a href={glossaryUrl} class="glossary-link" data-umami-event="glossary-links-cta">
-              {glossaryLinkText}
-            </a>
-          )}
-        </div>
-      </details>
-    )
-  }
-  {Object.entries(categories).map(([category, links]) => (
-    <details class="links-section">
-      <summary class="links-category-title">{category}</summary>
-      <div class="links-grid">
-        {links.map(link => (
-          <LinkCard
-            title={link.title}
-            description={link.description}
-            url={link.url}
-            icon={link.icon}
-          />
-        ))}
-      </div>
+      )}
+    </header>
+  )}
+
+  {sections.map((section, i) => (
+    <details class:list={['links-section', `links-section-${section.kind}`]} open={section.open}>
+      <summary class="links-category-title">
+        <span class="links-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="links-name">{section.title}</span>
+        <span class="links-rule" aria-hidden="true" />
+        {section.meta && <span class="links-meta">{section.meta}</span>}
+        <svg class="links-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      {section.kind === 'entry'
+        ? (
+          <div class="glossary-content">
+            {section.desc && <p class="glossary-desc">{section.desc}</p>}
+            {section.url && section.linkText && (
+              <a href={section.url} class="glossary-link" data-umami-event={section.event}>
+                {section.linkText}
+              </a>
+            )}
+          </div>
+        )
+        : (
+          <div class="links-grid">
+            {section.links.map(link => (
+              <LinkCard
+                title={link.title}
+                description={link.description}
+                url={link.url}
+                icon={link.icon}
+              />
+            ))}
+          </div>
+        )}
     </details>
   ))}
 </div>
@@ -74,8 +127,39 @@ const { seriesTitle, seriesDesc, seriesUrl, seriesLinkText, glossaryTitle, gloss
   width: 100%;
 }
 
+/* ── 页头：标题 + 导语 ── */
+.links-head {
+  margin-bottom: 1.75rem;
+}
+
+.links-heading {
+  font-family: 'STIX', 'EarlySummer', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+
+.links-intro {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.875rem;
+  line-height: 1.85;
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 70%, transparent);
+}
+
+.links-intro p {
+  margin: 0 0 0.75rem;
+}
+
+.links-intro p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 板块：序号 01–05 + 衬线标题 + 细线 + 条目数 + chevron ── */
 .links-section {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .links-section:last-child {
@@ -83,22 +167,86 @@ const { seriesTitle, seriesDesc, seriesUrl, seriesLinkText, glossaryTitle, gloss
 }
 
 .links-category-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem 0;
   font-family: 'STIX', 'EarlySummer', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', serif;
   font-size: 1.5rem;
   font-weight: 700;
-  margin: 0;
+  line-height: 1.3;
   color: oklch(var(--un-preset-theme-colors-primary));
-  position: relative;
-  padding: 1rem 0;
   background: transparent;
   cursor: pointer;
   list-style: none;
-  display: block;
-  transition: background 0.2s ease;
 }
 
 .links-category-title::-webkit-details-marker {
   display: none;
+}
+
+/* 去掉全局 summary::before 拼出来的小三角（extension.css），改用序号 + 细线 + chevron */
+.links-category-title::before {
+  display: none;
+}
+
+.links-num {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 55%, transparent);
+}
+
+.links-name {
+  flex: none;
+}
+
+.links-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 18%, transparent);
+  transition: background 0.2s ease;
+}
+
+.links-meta {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 50%, transparent);
+}
+
+.links-chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 50%, transparent);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.links-section[open] .links-rule,
+.links-category-title:hover .links-rule {
+  background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 32%, transparent);
+}
+
+.links-section[open] .links-chevron {
+  transform: rotate(180deg);
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+
+.links-category-title:hover .links-chevron {
+  color: oklch(var(--un-preset-theme-colors-primary));
+}
+
+.links-category-title:focus-visible {
+  outline: 2px solid oklch(var(--un-preset-theme-colors-highlight));
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .links-grid {
@@ -150,14 +298,28 @@ const { seriesTitle, seriesDesc, seriesUrl, seriesLinkText, glossaryTitle, gloss
 }
 
 @media (max-width: 640px) {
+  .links-heading {
+    font-size: 1.5rem;
+  }
+
+  .links-intro {
+    font-size: 0.8125rem;
+    line-height: 1.8;
+  }
+
   .links-grid {
     grid-template-columns: 1fr;
     padding: 0;
   }
 
   .links-category-title {
+    gap: 0.5rem;
     font-size: 1.25rem;
-    padding: 0.875rem 0;
+    padding: 0.625rem 0;
+  }
+
+  .links-num {
+    font-size: 0.75rem;
   }
 
   .glossary-content {
