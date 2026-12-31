@@ -112,9 +112,11 @@ overrides:
   # 故整体钉 vue 到同 minor 补丁 3.5.42，避免子包与 vue 核心版本错位
   # 由 @waline/client > @vueuse/core > vue 引入
   vue: ^3.5.42
-  # 安全修复：postcss-selector-parser 扁平选择器解析二次复杂度 CPU DoS (GHSA-rj75-hqrm-r3gf)
-  # 受影响 <7.1.6，7.1.6 为同 minor 补丁
-  postcss-selector-parser: ^7.1.6
+  # 安全修复：postcss-selector-parser 选择器解析二次复杂度 CPU 耗尽
+  # GHSA-67xj-gfww-g738（受影响 >=7.0.0 <7.1.8，7.1.8 为同 minor 补丁）
+  # 由 eslint-plugin-astro / eslint-plugin-vue（@antfu/eslint-config）引入，dev 依赖
+  # 钉精确 7.1.8（同 minor 补丁）；用 ^ 会解析到 7.2.1，跨 minor
+  postcss-selector-parser: 7.1.8
   yaml: '>=2.8.3'
 
 minimumReleaseAgeExclude:
