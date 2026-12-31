@@ -114,7 +114,9 @@ function getThumbnail(post: Post): string | null {
   }
 }
 
-/* 网格：手机 2 列（作品墙宜密），平板以上 3 列 */
+/* 网格：手机 2 列，平板以上 2 列。
+   卡片宽度按「最宽标题一行能放下」定：16px 半粗的「审美提升 009/999 Wispher of God」
+   约 239px，2 列时卡片 340px（内容区 312px）够；3 列只有 219px 会把标题折成两行。 */
 .shenmei-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -123,7 +125,7 @@ function getThumbnail(post: Post): string | null {
 
 @media (min-width: 768px) {
   .shenmei-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
   }
 }
@@ -138,7 +140,10 @@ function getThumbnail(post: Post): string | null {
   display: block;
   transition: transform 0.3s ease;
   border: 1px solid color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 15%, transparent);
-  border-radius: 8px;
+  /* iOS 式连续圆角：corner-shape: squircle 把圆弧换成超椭圆曲线，
+     曲率在转角处连续过渡（不支持该属性的浏览器自动退回普通 border-radius） */
+  border-radius: 1rem;
+  corner-shape: squircle;
   overflow: hidden;
   background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-background)) 50%, transparent);
 }
@@ -153,11 +158,11 @@ function getThumbnail(post: Post): string | null {
   outline-offset: 2px;
 }
 
-/* 作品是竖图（1200×2400），缩略图保持 2:3 原比例、不裁切。
-   专栏墙的 16:10 会把竖图裁掉七成内容，而这里的主角就是作品本身。 */
+/* 缩略图统一 4:5，和文章里相册的画框一致（两处同一套视觉语言）。
+   图用 cover 裁切铺满，比例不随原图变化。 */
 .shenmei-thumbnail {
   width: 100%;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   position: relative;
   background: color-mix(in srgb, oklch(var(--un-preset-theme-colors-background)) 30%, transparent);

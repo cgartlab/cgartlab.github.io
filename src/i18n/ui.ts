@@ -38,6 +38,9 @@ export const ui = {
     seriesDesc:
       'A daily visual feed: each entry pairs a set of hand-picked works with a short note on how I look at them. One new entry a day.',
     seriesViewAll: 'Browse the series →',
+    resourcesTitle: 'Resources & Recommendations',
+    resourcesIntro:
+      'This is where I keep the things I actually use and would happily recommend: creative tools, learning resources, writers worth following, and two series still growing — the daily Aesthetic Upgrade and the glossary maintained alongside the articles.\n\nOnly one rule decides what gets in: I have used it or read it myself, and I keep coming back to it. The list stays short on purpose — what stops being useful gets removed, and new finds get added.\n\nIn time this page will stretch into design inspiration, colour and type, motion and 3D, AI workflows and self-hosting. Whether you design, write code, or just want something good to look at once a day, I hope you find a few things here. If you have a favourite worth sharing, tell me about it.',
     githubCard: {
       failedToLoad: 'Failed to load data',
       noDescription: 'No description',
@@ -96,6 +99,9 @@ export const ui = {
     seriesDesc:
       '每天一组精选作品，配上我对这组作品的一点看法。一天一期，用来洗眼睛。',
     seriesViewAll: '进入系列 →',
+    resourcesTitle: '资源与推荐',
+    resourcesIntro:
+      '这里是我平时反复在用、也愿意推荐给你的东西：创作工具、学习资料、常读的作者，以及两个还在长的系列——每天一期的审美提升，和随文章一起维护的术语表。\n\n选进来的标准只有一条：自己真用过、读过，还会回头再找。清单不求多，不好用的会删掉，新发现的会补上。\n\n往后会继续往设计灵感、配色与字体、动效与 3D、AI 工作流、自托管这些方向添。无论你做设计、写代码，还是只想在一天里看点好东西，都希望你能在这里找到几样。有压箱底的推荐，欢迎来信。',
     githubCard: {
       failedToLoad: '加载失败',
       noDescription: '暂无描述',
@@ -154,6 +160,9 @@ export const ui = {
     seriesDesc:
       '每天一組精選作品，配上我對這組作品的一點看法。一天一期，用來洗眼睛。',
     seriesViewAll: '進入系列 →',
+    resourcesTitle: '資源與推薦',
+    resourcesIntro:
+      '這裡是我平時反覆在用、也願意推薦給你的東西：創作工具、學習資料、常讀的作者，以及兩個還在長的系列——每天一期的審美提升，和隨文章一起維護的術語表。\n\n選進來的標準只有一條：自己真用過、讀過，還會回頭再找。清單不求多，不好用的會刪掉，新發現的會補上。\n\n往後會繼續往設計靈感、配色與字體、動效與 3D、AI 工作流、自託管這些方向添。無論你做設計、寫程式，還是只想在一天裡看點好東西，都希望你能在這裡找到幾樣。有壓箱底的推薦，歡迎來信。',
     githubCard: {
       failedToLoad: '載入失敗',
       noDescription: '暫無描述',

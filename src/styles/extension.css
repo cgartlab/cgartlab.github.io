@@ -1,16 +1,3 @@
-/* 相册边缘渐隐的羽化长度。必须 @property 注册为 <length> 才能参与 transition
-   （未注册的自定义属性在多数浏览器里按离散值处理，渐变会跳变）。 */
-@property --fade-l {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0px;
-}
-@property --fade-r {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0px;
-}
-
 /* GitHub Card */
 .gc-container {
 	display: block;
@@ -279,7 +266,6 @@ details[open] summary::before {
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
 	cursor: grab;
-	/* 每项高度各自按图片比例决定，避免被拉伸对齐 */
 	align-items: flex-start;
 }
 .gallery-container .gallery-item {
@@ -294,13 +280,18 @@ details[open] summary::before {
 	scroll-snap-stop: always;
 }
 .gallery-container .gallery-item img {
-	max-width: 100%;
-	/* 限制在一屏内：整张图 + 下方控制条同时可见，超长竖图等比缩小 */
-	max-height: calc(100vh - 7.5rem);
-	max-height: calc(100svh - 7.5rem);
-	width: auto;
+	display: block;
+	/* 统一画框：所有图一律 4:5 裁切铺满（cover），高度一致，翻页时版面不跳。
+	   宽度取内容列宽；矮屏时按「一屏内看全 + 控制条同屏」的上限（100svh - 7.5rem）
+	   反算宽度（× 4/5），保持同一比例。 */
+	width: min(100%, calc((100vh - 7.5rem) * 0.8));
+	width: min(100%, calc((100svh - 7.5rem) * 0.8));
+	aspect-ratio: 4 / 5;
 	height: auto;
-	border-radius: 0.5rem;
+	object-fit: cover;
+	/* 与 /shenmei/ 卡片同一套 iOS 式连续圆角（corner-shape: squircle） */
+	border-radius: 0.75rem;
+	corner-shape: squircle;
 	-webkit-user-drag: none;
 	user-select: none;
 }
@@ -324,40 +315,6 @@ details[open] summary::before {
 .gallery-container.is-dragging {
 	scroll-snap-type: none;
 	cursor: grabbing;
-}
-/* 未完全露出的图片在视口边缘渐隐，而不是硬切。
-
-   关键：mask-image 的值本身不可插值（切类 = 瞬间跳变），所以把羽化长度
-   抽成两个可动画的 CSS 变量，遮罩始终存在，只让变量在 0 与满值之间过渡。
-   变量是纯长度值，transition 可以逐帧插值 —— 渐变就有了淡入淡出。
-   两侧各用一层独立渐变再 mask-composite: intersect 合成，
-   避免「左 0 / 右 0」这类四段式渐变在中间值上产生台阶。 */
-.gallery-shell .gallery-container {
-	--fade-l: 0px;
-	--fade-r: 0px;
-	-webkit-mask-image:
-		linear-gradient(to right, transparent, #000 var(--fade-l)),
-		linear-gradient(to right, #000 calc(100% - var(--fade-r)), transparent);
-	-webkit-mask-composite: source-in;
-	mask-image:
-		linear-gradient(to right, transparent, #000 var(--fade-l)),
-		linear-gradient(to right, #000 calc(100% - var(--fade-r)), transparent);
-	mask-composite: intersect;
-	transition:
-		--fade-l 220ms ease-out,
-		--fade-r 220ms ease-out;
-}
-.gallery-shell .gallery-container.is-dragging {
-	/* 拖动时跟手，不要有 220ms 的滞后 */
-	transition: none;
-}
-html.reduce-motion .gallery-shell .gallery-container {
-	transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.gallery-shell .gallery-container {
-		transition: none;
-	}
 }
 /* 控制条：桌面「‹ 点阵 ›」，触屏「‹ 3 / 8 ›」——无底色细箭头 */
 .gallery-nav {
