@@ -54,9 +54,11 @@ overrides:
   # (GHSA-ch52-4w7c-c8xp)，由 astro 链经 @astrojs/mdx / astro-compress 引入
   # 4.2.1 起修复，^4.2.1 当前解析到 4.3.0（同 major）
   http-cache-semantics: ^4.2.1
-  # 安全修复：js-yaml maxTotalMergeKeys 未限制空 merge 源的 CPU 消耗
-  # (GHSA-2883-xcg3-v3hh)，4.3.2 为同 minor 补丁
-  js-yaml@4: ^4.3.2
+  # 安全修复：js-yaml 资源耗尽 / 未限制空 merge 源的 CPU 消耗
+  # GHSA-2xrw-5p2q-h55j（>=4.0.0 <4.3.3，high）+ GHSA-2883-xcg3-v3hh（<4.3.2）
+  # 4.3.3 为同 minor 补丁，由 @astrojs/mdx > @astrojs/markdown-satteri >
+  # @astrojs/internal-helpers 引入，构建期依赖
+  js-yaml@4: ^4.3.3
   # katex 0.18 起 CSS 类名统一加 `katex-` 前缀（`.base` → `.katex-base`）。rehype-katex@7.0.1
   # 至今仍硬钉 `katex: ^0.16.0`，必须用 override 强制全树单一版本：生成 HTML 的 katex 与
   # 页面加载的 CSS 都来自同一版本，前缀变更天然对齐，不会出现类名错位。
