@@ -187,8 +187,8 @@ function getThumbnail(post: Post): string | null {
   left: 0.5rem;
   padding: 0.125rem 0.5rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size:var(--fs-1);
+  font-weight:var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   color: #fff;
@@ -212,9 +212,9 @@ function getThumbnail(post: Post): string | null {
 
 .shenmei-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size:var(--fs-3);
+  font-weight:var(--fw-semibold);
+  line-height:var(--lh-body);
   color: oklch(var(--un-preset-theme-colors-primary));
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -224,9 +224,9 @@ function getThumbnail(post: Post): string | null {
 
 .shenmei-description {
   margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 75%, transparent);
+  font-size:var(--fs-1);
+  line-height:var(--lh-body);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -236,15 +236,15 @@ function getThumbnail(post: Post): string | null {
 .shenmei-meta {
   display: flex;
   align-items: center;
-  font-size: 0.75rem;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 50%, transparent);
+  font-size:var(--fs-1);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 80%, transparent);
   padding-top: 0.5rem;
   border-top: 1px solid color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 15%, transparent);
   margin-top: 0.25rem;
 }
 
 .shenmei-date {
-  font-weight: 500;
+  font-weight:var(--fw-medium);
   font-variant-numeric: tabular-nums;
 }
 
@@ -266,7 +266,7 @@ function getThumbnail(post: Post): string | null {
     padding: 0.625rem 0.625rem 0.75rem;
   }
   .shenmei-title {
-    font-size: 0.9375rem;
+    font-size:var(--fs-2);
   }
   .shenmei-description {
     display: none;

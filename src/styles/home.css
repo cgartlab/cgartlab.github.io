@@ -99,7 +99,7 @@
      copy, not to the drawing */
   font-size: clamp(0.8rem, 1.05vw, 0.95rem);
   letter-spacing: 0.06em;
-  line-height: 1.5;
+  line-height:var(--lh-body);
   text-align: center;
   color: color-mix(in oklch, oklch(var(--un-preset-theme-colors-secondary)) 88%, transparent);
 }
@@ -212,7 +212,7 @@
 .home-mark {
   font-family: var(--un-preset-theme-font-family-title);
   font-size: clamp(1.2rem, 2.1vw, 1.7rem);
-  line-height: 1;
+  line-height:var(--lh-none);
   color: oklch(var(--un-preset-theme-colors-primary));
   text-decoration: none;
 }
@@ -225,7 +225,7 @@
 
 .home-about {
   font-family: var(--un-preset-theme-font-family-sans);
-  font-size: 0.78rem;
+  font-size:var(--fs-1);
   letter-spacing: 0.06em;
   color: oklch(var(--un-preset-theme-colors-secondary));
   text-decoration: none;
@@ -270,7 +270,8 @@
   margin: 0;
   font-family: var(--un-preset-theme-font-family-title);
   font-size: clamp(1.7rem, 3.3vw, 2.9rem);
-  font-weight: 700;
+  font-weight:var(--fw-bold);
+  /* 大号展示标题的紧行距是设计量，不并入 --lh-none(1) */
   line-height: 1.08;
   color: oklch(var(--un-preset-theme-colors-primary));
   text-wrap: balance;
@@ -767,8 +768,8 @@ html.reduce-motion .home-key { animation: none; transition: none; }
   margin: 1.6rem 0 0;
   max-width: 30rem;
   font-family: var(--un-preset-theme-font-family-sans);
-  font-size: 0.82rem;
-  line-height: 1.5;
+  font-size:var(--fs-1);
+  line-height:var(--lh-body);
 }
 /* same size as the title it introduces: one line, one voice */
 .home-latest-label {

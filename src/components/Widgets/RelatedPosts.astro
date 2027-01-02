@@ -40,25 +40,25 @@ if (hasTags) {
           const slug = post.data.abbrlink || post.id
 
           return (
-            <li class="border-b border-secondary/10 pt-6 pb-3 last:border-b-0">
+            <li class="border-b border-secondary/10 pb-3 pt-6 last:border-b-0">
               <h3 class="related-item-title inline">
                 <a
                   href={getPostPath(slug, lang)}
-                  class="cjk:tracking-wide transition-colors hover:c-primary"
+                  class="transition-colors hover:c-primary cjk:tracking-wide"
                 >
                   {post.data.title}
                 </a>
               </h3>
 
               {/* published date */}
-              <div class="mt-2 text-3.5 font-time c-secondary/60">
+          <div class="mt-2 text-3.5 c-secondary/85 font-time">
                 <time datetime={post.data.published.toISOString().split('T')[0]}>
                   {post.data.published.toISOString().split('T')[0]}
                 </time>
               </div>
 
               {/* description */}
-              <p class="mt-3 text-3.5 c-secondary/60 leading-relaxed">
+              <p class="mt-3 text-3.5 c-secondary/85 leading-relaxed">
                 {getPostDescription(post, 'list')}
               </p>
             </li>
@@ -78,14 +78,14 @@ if (hasTags) {
        对中文「相关文章」无效，会落到系统衬线） */
     font-family: var(--un-preset-theme-font-family-serif);
     /* 保持「区块标签 < 正文」的层级：随正文 17px→14px 等比缩小（原 0.875rem = 正文大小） */
-    font-size: 0.75rem;
-    line-height: 1.4;
-    font-weight: 400;
+    font-size:var(--fs-1);
+    line-height:var(--lh-body);
+    font-weight:var(--fw-regular);
     letter-spacing: 0.025em;
     text-transform: uppercase;
     color: color-mix(
       in srgb,
-      oklch(var(--un-preset-theme-colors-secondary)) 60%,
+      oklch(var(--un-preset-theme-colors-secondary)) 85%,
       transparent
     );
   }
@@ -96,9 +96,9 @@ if (hasTags) {
     margin-top: 0;
     margin-bottom: 0;
     font-family: var(--un-preset-theme-font-family-serif);
-    font-size: 1.125rem;
+    font-size:var(--fs-4);
     line-height: 1.75rem;
-    font-weight: 400;
+    font-weight:var(--fw-regular);
   }
   .related-item-title::before {
     content: none;

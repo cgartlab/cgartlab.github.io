@@ -205,13 +205,12 @@ function getDescription(post: Post): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 60%, transparent);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
 }
 
 .placeholder-text {
-  font-size: 1.25rem;
-  font-weight: 600;
-  opacity: 0.4;
+  font-size:var(--fs-4);
+  font-weight:var(--fw-semibold);
   letter-spacing: 0.1em;
 }
 
@@ -225,9 +224,9 @@ function getDescription(post: Post): string {
 
 .column-title {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size:var(--fs-4);
+  font-weight:var(--fw-semibold);
+  line-height:var(--lh-body);
   color: oklch(var(--un-preset-theme-colors-primary));
   letter-spacing: -0.01em;
   display: -webkit-box;
@@ -238,9 +237,9 @@ function getDescription(post: Post): string {
 
 .column-description {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 75%, transparent);
+  font-size:var(--fs-2);
+  line-height:var(--lh-body);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -252,8 +251,8 @@ function getDescription(post: Post): string {
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-size: 0.8rem;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 50%, transparent);
+  font-size:var(--fs-1);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 80%, transparent);
   padding-top: 0.75rem;
   border-top: 1px solid color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 15%, transparent);
   margin-top: 0.5rem;
@@ -263,12 +262,12 @@ function getDescription(post: Post): string {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 60%, transparent);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 80%, transparent);
 }
 
 .column-issue-num,
 .column-date {
-  font-weight: 500;
+  font-weight:var(--fw-medium);
   font-variant-numeric: tabular-nums;
 }
 
@@ -305,7 +304,7 @@ function getDescription(post: Post): string {
     padding: 1rem 1.25rem;
   }
   .column-title {
-    font-size: 1.1rem;
+    font-size:var(--fs-3);
   }
 }
 
@@ -314,13 +313,13 @@ function getDescription(post: Post): string {
     aspect-ratio: 16 / 10;
   }
   .column-title {
-    font-size: 1rem;
+    font-size:var(--fs-3);
   }
   .column-description {
-    font-size: 0.85rem;
+    font-size:var(--fs-2);
   }
   .placeholder-text {
-    font-size: 1rem;
+    font-size:var(--fs-3);
   }
 }
 </style>

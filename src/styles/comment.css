@@ -8,7 +8,7 @@
 	);
 }
 #twikoo .tk-comments-container {
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.5rem;
 }
 #twikoo .tk-comments-container .tk-avatar {
@@ -67,7 +67,7 @@
 	background-color: transparent;
 	padding-left: 0.75rem;
 	padding-right: 0.75rem;
-	font-size: 0.75rem;
+	font-size:var(--fs-1);
 	color: oklch(var(--un-preset-theme-colors-secondary));
 }
 @media (min-width: 1024px) {
@@ -81,7 +81,7 @@
 	margin-bottom: 0.125rem;
 	border: none;
 	padding: 0;
-	font-size: 0.75rem;
+	font-size:var(--fs-1);
 }
 #twikoo .el-input__inner::placeholder {
 	color: color-mix(
@@ -126,7 +126,7 @@
 	);
 	background-color: transparent;
 	color: oklch(var(--un-preset-theme-colors-secondary));
-	font-weight: 400;
+	font-weight:var(--fw-regular);
 }
 #twikoo .tk-cancel:active,
 #twikoo .tk-preview:active {
@@ -148,7 +148,7 @@
 }
 #twikoo .tk-send {
 	background-color: oklch(var(--un-preset-theme-colors-primary));
-	font-weight: 400;
+	font-weight:var(--fw-regular);
 }
 #twikoo .tk-send span {
 	color: oklch(var(--un-preset-theme-colors-background));
@@ -192,7 +192,7 @@
 	);
 	padding-top: 0.5rem;
 	padding-bottom: 0.5rem;
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.5rem;
 }
 #twikoo .tk-comments-title {
@@ -212,7 +212,7 @@
 	background-color: transparent;
 	padding-left: 0.3em;
 	padding-right: 0.3em;
-	font-size: 0.75rem;
+	font-size:var(--fs-1);
 	color: oklch(var(--un-preset-theme-colors-note));
 	line-height: 1.25rem;
 }
@@ -252,10 +252,10 @@
 	border-bottom: 1px solid oklch(var(--un-preset-theme-colors-primary) / 0.25);
 }
 #waline .wl-header label {
-	font-size: 0.75rem;
+	font-size:var(--fs-1);
 }
 #waline .wl-header input {
-	font-size: 0.7rem;
+	font-size:var(--fs-1);
 }
 #waline .wl-card,
 #waline .wl-header.item3 {
@@ -308,7 +308,7 @@
 	background-color: oklch(var(--un-preset-theme-colors-background));
 }
 #waline .wl-gif-popup input::placeholder {
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	color: color-mix(
 		in srgb,
 		oklch(var(--un-preset-theme-colors-secondary)) 30%,
@@ -345,7 +345,7 @@
 	margin-top: 0.25rem;
 }
 #waline .wl-content p {
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.5rem;
 }
 #waline .wl-time {
