@@ -105,6 +105,7 @@ pnpm update-gh-contributions  # 更新贡献热力图数据 → src/data/github-
 - **图片尺寸语法** — alt 支持 Obsidian 风格 `![描述|宽x高]`（也兼容仅 `|宽`）：`|` 后的纯数字段会解析为 `<img>` 的 `width`/`height`，且不会进入图注；`rehype-image-processor.mjs` 对**所有** `<img>` 剥离该尺寸段（含列表项内、与文字同行的图——这些不包 `<figure>`、不落 `width`），feed 走独立的 markdown-it 渲染（不经 rehype），在 `src/utils/feed.ts` 中同步剥离
 - **正文字号 14px + 标题等比** — `.heti` 正文 `0.875rem`（14px），文章内标题按 14/17 ≈ 0.824 等比缩小（h1 26 / h2 23 / h3 20 / h4 16 / h5 15 / h6 13px，文章标题 30px），标题/正文比例约 1.65×；**改正文字号时必须同步缩放标题**，标题 `line-height` 已改为无单位比例。图注 `0.85em`、相关文章标签 `0.75rem` 同理
 - **字体变量由 `preflights` 下发** — `unocss-preset-theme` 只为 `colors` 生成 `--un-preset-theme-colors-*`，**不处理 `fontFamily`**（其实现只遍历 preset 传入的 theme，数组值还会被按索引拆成多个变量）。`uno.config.ts` 因此用 `preflights` 自行下发 `--un-preset-theme-font-family-*`，供 `markdown.css` 与组件里的 `var(--un-preset-theme-font-family-serif)` 使用——**删掉该 preflight 会让文章标题全部退回 `font-sans`（OPPOSans）**；`font-serif` / `font-title` 等工具类编译为字面量栈，不受影响
+- **版式 token 同由 `preflights` 下发** — 字号/行高/字重/不透明度的单一声明源是 `config.ts` 的 `themeConfig.typography`，`uno.config.ts` 据此下发 `--fs-1..5`（12/14/16/20/24px）/ `--lh-none|tight|body|relaxed`（1/1.25/1.5/1.75）/ `--fw-*`（400/500/600/700）/ `--op-dim|muted|strong`（0.4/0.6/0.8）；`src/styles` 与组件 `<style>` 里**只引用变量，不写原始值**。体系外例外：markdown.css 文章标题等比系（改正文字号必须同步缩放标题）、文章大标题与站点名展示字号、home 装置 clamp 流体字号、0.85em 图注、home 装置与热力图的不透明度渐变（有意语汇）。新增字号用网格档 `text-3/3.5/4/5/6`（=fs-1..5），勿引入第 6 档
 - **ESLint 跳过** — `src/content/**` 完全忽略
 - **pre-commit hook** — `simple-git-hooks` + `lint-staged` 自动 eslint --fix `.js/.ts/.astro`
 - **Type suppressions** — 仅 1 处 (`@ts-expect-error` in MediaEmbed.astro)
@@ -252,6 +253,7 @@ pnpm update-gh-contributions  # 更新贡献热力图数据 → src/data/github-
   漏掉任何一个都是「构建通过、CI 通过、页面上静默少一期」——2026-11-01 的 No.25 就是这么漏的。
   现在有三道防线：`getColumnPosts()` 目录或标签双判据、`pnpm new-post` 给 column/ 自动填 tag 与期号、
   CI 的 `pnpm check-columns` 校验（缺 tag / 解析不出期号 / 同语言期号重复都会红）
+- **审美提升（`shenmei`）系列不进 `/posts/` 列表与首页「最新发布」，但保留在 RSS/Atom、标签页与搜索索引中**（用户 2027-01-01 拍板保持现状；`getRegularPosts` 按 `shenmei/` 目录或 `审美提升` 标签排除，`getShenmeiPosts` 双判据收录；`pnpm verify-feed` 已断言该约定）
 
 ## BRANCH STRATEGY
 
