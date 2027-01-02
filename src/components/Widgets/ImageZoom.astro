@@ -65,6 +65,8 @@ function zoomIn(img: HTMLImageElement) {
   lockBodyScroll()
   const rect = img.getBoundingClientRect()
   originalImg = img
+  // 让原始图片可接收关闭后的焦点，避免键盘/读屏用户焦点掉回 body
+  img.setAttribute('tabindex', '-1')
 
   // Clone and setup image
   zoomedImg = img.cloneNode() as HTMLImageElement
@@ -174,6 +176,11 @@ function handleClick(event: MouseEvent) {
     return
   }
 
+  // 画廊拖拽结束会派发一次 click（drag 标记由 MediaEmbed 设置），不能误触发放大
+  if (target.closest('.gallery-container[data-dragged]')) {
+    return
+  }
+
   // Ignore small or incomplete images
   if (!target.complete || target.width < 100 || target.height < 100) {
     return
@@ -183,14 +190,32 @@ function handleClick(event: MouseEvent) {
   zoomIn(target)
 }
 
+// 键盘关闭：Escape 退出放大；Tab 陷阱留在放大层
+function handleKeydown(event: KeyboardEvent) {
+  if (!zoomedImg)
+    return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    zoomOut()
+    return
+  }
+  if (event.key === 'Tab') {
+    // 放大层只有 overlay（tabindex=-1）可聚焦，把焦点留在 overlay 上
+    event.preventDefault()
+    overlay?.focus()
+  }
+}
+
 document.addEventListener('astro:page-load', setupOverlay)
 document.addEventListener('astro:before-swap', () => {
   cleanupZoom()
   document.removeEventListener('click', handleClick)
+  document.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', zoomOut)
 })
 document.addEventListener('astro:page-load', () => {
   document.addEventListener('click', handleClick)
+  document.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', zoomOut)
 })
 </script>

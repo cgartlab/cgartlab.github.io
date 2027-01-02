@@ -35,8 +35,10 @@ const TOUR_INTERVAL = 34
 const RESUME_DELAY = 5200
 /** the chassis has finished building; the device rides up on the lift */
 const BOOT_DEVICE = 1200
-/** chassis (0 → 1.2 s) + the device's own assembly (2.2–2.6 s): the page is
- *  whole at four, and the sheet only starts printing on a finished machine */
+/**
+ * chassis (0 → 1.2 s) + the device's own assembly (2.2–2.6 s): the page is
+ *  whole at four, and the sheet only starts printing on a finished machine
+ */
 const BOOT_TOTAL = 4000
 /** how long the intro will wait for the four fetched machines before playing anyway */
 const PRELOAD_DEADLINE = 2500
@@ -44,9 +46,11 @@ const PRELOAD_DEADLINE = 2500
 const FIT_EPSILON = 0.5
 /** a single fragment may not hold the whole stage hostage */
 const PRELOAD_TIMEOUT = 8000
-/** the projector threads the film and strikes the lamp before the reel rolls:
+/**
+ * the projector threads the film and strikes the lamp before the reel rolls:
  *  the machine is whole at 2.6 s, the arc catches at 2.68 s, and the picture on
- *  the wall opens 270 ms after that */
+ *  the wall opens 270 ms after that
+ */
 const SCREEN_DELAY = 2950
 /** the frame's rect is cached; layout is re-read at most this often */
 const RECT_TTL = 250
@@ -57,14 +61,16 @@ const ZOOM_HOLD = 3200
 const COMPACT = '(max-width: 899px), (hover: none)'
 /** one machine per turn, long enough for the swap and a beat of stillness */
 const AUTO_SWAP = 6000
-/** what each machine is given once it is whole, so its own performance plays
+/**
+ * what each machine is given once it is whole, so its own performance plays
  *  out: the sheet types its excerpt, the reel runs, the papers swing, the
  *  tickets are printed. 作品 is the longest because its reel is the reason to
  *  stop there at all. 标签 is the second longest because its wall has to be
  *  papered before it can gather into the net (#488): with 29 tags the last sheet
  *  is pressed on ~10.5 s in, so a 12 s turn would move on before the net had
  *  drifted once — on a touch screen, where rotation is the only way in, that
- *  meant the feature was never seen at all. */
+ *  meant the feature was never seen at all.
+ */
 const DWELL: Record<string, number> = {
   posts: 4000,
   works: 30000,
@@ -365,8 +371,10 @@ function stopScreening(): void {
     video.pause()
 }
 
-/** The wall, once papered, gathers its sheets into a drifting net. Starting is
- *  idempotent: the machine can be re-seated by a resize without restating. */
+/**
+ * The wall, once papered, gathers its sheets into a drifting net. Starting is
+ *  idempotent: the machine can be re-seated by a resize without restating.
+ */
 function startGraph(s: State): void {
   mark('graph:in')
   if (s.graph)
@@ -386,8 +394,10 @@ function startGraph(s: State): void {
   })
 }
 
-/** Stopping takes the net off the wall as well, so the next visit starts from
- *  the papered wall rather than from a net nobody watched being printed. */
+/**
+ * Stopping takes the net off the wall as well, so the next visit starts from
+ *  the papered wall rather than from a net nobody watched being printed.
+ */
 function stopGraph(s: State): void {
   if (!s.graph)
     return
@@ -529,7 +539,7 @@ function zoomIn(s: State, index: number): void {
   s.stage.classList.add('is-zoomed')
   s.svg.style.setProperty('--zoom', String(ZOOM))
   window.clearTimeout(s.zoomTimer)
-  s.zoomTimer = window.setTimeout(() => zoomOut(s), ZOOM_HOLD)
+  s.zoomTimer = window.setTimeout(zoomOut, ZOOM_HOLD, s)
 }
 
 /** Back to the whole sheet. */
@@ -624,8 +634,9 @@ function applyModule(s: State, index: number): void {
   // and skip the wall (its own guard) — a resize made while another machine was
   // up then left `--wall-scale` and the tickets' `--fly-*` at the old viewport.
   mark('graph:before')
-  if (section === 'tags')
+  if (section === 'tags') {
     startGraph(s)
+  }
   else {
     stopGraph(s)
   }
@@ -855,8 +866,10 @@ function startCycle(s: State): void {
   s.autoTimer = window.setTimeout(wait, 250)
 }
 
-/** True when nothing one-shot is still running: the loops never settle, and
- *  they are not what the turn is waiting for. */
+/**
+ * True when nothing one-shot is still running: the loops never settle, and
+ *  they are not what the turn is waiting for.
+ */
 function settled(m: SVGGElement): boolean {
   return m.getAnimations({ subtree: true }).every((a) => {
     const loops = a.effect?.getTiming?.().iterations === Infinity
@@ -1128,8 +1141,6 @@ async function prepare(s: State): Promise<void> {
   const group = s.svg.querySelector('.home-modules')
   if (!urls.length || !group)
     return
-  // the machine already in the document counts as the first of five
-  const total = urls.length + 1
 
   const texts = await Promise.all(urls.map(async (url) => {
     try {
@@ -1293,6 +1304,9 @@ function mount(): void {
     if (event.key === 'Tab')
       return
     const focus = event.target instanceof Element ? event.target : null
+    // 表单/搜索等可编辑元素里的按键属于输入，不该推进首页打字机
+    if (focus?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))
+      return
     const dial = focus?.closest('.home-dial')
     if (dial && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()

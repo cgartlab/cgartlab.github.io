@@ -20,7 +20,7 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
     {/* 抽屉遮罩：明确「这是模态」，点击关闭（≥1024px 且 <2xl 时生效） */}
     <div id="toc-backdrop" aria-hidden="true" />
     {/* 悬停感应带：贴右边缘的窄条（≥1024px 且 <2xl 时生效，见 extension.css） */}
-    <div id="toc-hover-zone" aria-hidden="true" />
+    <div id="toc-hover-zone" role="button" tabindex="0" aria-label={currentUI.toc} aria-expanded="false" />
     {/* 移动端浮动按钮：右下角，点击展开底部抽屉（<1024px 生效） */}
     <button
       id="toc-fab"
@@ -49,7 +49,7 @@ const filteredHeadings = headings.filter(heading => heading.depth >= 2 && headin
 
       <nav
         id="toc-accordion-content"
-        aria-label="Table of Contents"
+        aria-label={currentUI.toc}
       >
         <ul id="toc-links-list">
           {filteredHeadings.map(heading => (
@@ -270,6 +270,8 @@ let tocTicking = false
 // 不能用 getBoundingClientRect() 每帧判断：is-at-top 下容器是 position: static，
 // 滚出视口后 rect 会读到 -1743 这类值，判断随之失真。
 let tocAnchorBottom = Number.POSITIVE_INFINITY
+// 抽屉打开时把焦点移入、关闭时还给触发元素，并声明模态语义
+let tocReturnFocus: HTMLElement | null = null
 
 function syncAtTop() {
   tocTicking = false
@@ -284,6 +286,9 @@ function syncAtTop() {
   if (atTop) {
     container.classList.remove('is-open')
     document.getElementById('toc-backdrop')?.classList.remove('is-open')
+    document.getElementById('toc-hover-zone')?.setAttribute('aria-expanded', 'false')
+    tocReturnFocus = null
+    setDrawerModal(container, false)
   }
 }
 
@@ -294,13 +299,69 @@ function onTocScroll() {
   }
 }
 
-function openDrawer() {
+function tocFocusables(container: HTMLElement) {
+  return Array.from(container.querySelectorAll<HTMLElement>('#toc-links-list a[href]'))
+}
+
+function setDrawerModal(container: HTMLElement, open: boolean) {
+  if (open) {
+    container.setAttribute('role', 'dialog')
+    container.setAttribute('aria-modal', 'true')
+    const label = container.querySelector('#toc-accordion-content')?.getAttribute('aria-label')
+    if (label)
+      container.setAttribute('aria-label', label)
+  }
+  else {
+    container.removeAttribute('role')
+    container.removeAttribute('aria-modal')
+    container.removeAttribute('aria-label')
+  }
+}
+
+function focusFirstTocLink(container: HTMLElement) {
+  tocFocusables(container)[0]?.focus({ preventScroll: true })
+}
+
+function openDrawer(fromKeyboard = false) {
   if (hideTimer) {
     clearTimeout(hideTimer)
     hideTimer = null
   }
-  document.getElementById('toc-container')?.classList.add('is-open')
+  const container = document.getElementById('toc-container')
+  if (!container || container.classList.contains('is-open'))
+    return
+  // 只有键盘触发才把焦点移入抽屉：鼠标悬停打开不能抢走用户正在输入的位置
+  if (fromKeyboard) {
+    tocReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+      ? document.activeElement
+      : null
+    setDrawerModal(container, true)
+  }
+  container.classList.add('is-open')
   document.getElementById('toc-backdrop')?.classList.add('is-open')
+  document.getElementById('toc-hover-zone')?.setAttribute('aria-expanded', 'true')
+  if (fromKeyboard)
+    focusFirstTocLink(container)
+}
+
+function closeDrawerNow() {
+  if (hideTimer) {
+    clearTimeout(hideTimer)
+    hideTimer = null
+  }
+  const container = document.getElementById('toc-container')
+  container?.classList.remove('is-open')
+  document.getElementById('toc-backdrop')?.classList.remove('is-open')
+  document.getElementById('toc-hover-zone')?.setAttribute('aria-expanded', 'false')
+  if (container)
+    setDrawerModal(container, false)
+  if (tocReturnFocus && document.contains(tocReturnFocus)) {
+    tocReturnFocus.focus({ preventScroll: true })
+  }
+  else if (container?.contains(document.activeElement)) {
+    (document.activeElement as HTMLElement | null)?.blur()
+  }
+  tocReturnFocus = null
 }
 
 function closeDrawer() {
@@ -308,21 +369,75 @@ function closeDrawer() {
   if (hideTimer)
     clearTimeout(hideTimer)
   hideTimer = setTimeout(() => {
-    document.getElementById('toc-container')?.classList.remove('is-open')
-    document.getElementById('toc-backdrop')?.classList.remove('is-open')
-    hideTimer = null
+    closeDrawerNow()
   }, 180)
 }
 
 // 点遮罩立即收起，不走 180ms 延迟
 function onBackdropClick() {
-  if (hideTimer) {
-    clearTimeout(hideTimer)
-    hideTimer = null
-  }
-  document.getElementById('toc-container')?.classList.remove('is-open')
-  document.getElementById('toc-backdrop')?.classList.remove('is-open')
+  closeDrawerNow()
 }
+
+function onTocKeydown(e: KeyboardEvent) {
+  const container = document.getElementById('toc-container')
+  if (!container)
+    return
+  const mobileOpen = container.classList.contains('is-open') && document.documentElement.classList.contains('toc-open')
+  const desktopOpen = container.classList.contains('is-open') && hoverMq.matches
+  if (e.key === 'Escape') {
+    if (mobileOpen) {
+      e.preventDefault()
+      closeMobileDrawer()
+      return
+    }
+    if (desktopOpen) {
+      e.preventDefault()
+      closeDrawerNow()
+    }
+    return
+  }
+  // 只有模态抽屉（键盘打开/移动端）才困住焦点；悬停抽屉不能劫持页面 Tab
+  if (e.key !== 'Tab' || container.getAttribute('aria-modal') !== 'true')
+    return
+  const focusables = tocFocusables(container)
+  if (focusables.length === 0)
+    return
+  const first = focusables[0]
+  const last = focusables.at(-1)
+  if (!last)
+    return
+  if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+    e.preventDefault()
+    last.focus()
+  }
+  else if (!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
+function setupTocKeyboard() {
+  document.addEventListener('keydown', onTocKeydown)
+}
+
+function cleanupTocKeyboard() {
+  document.removeEventListener('keydown', onTocKeydown)
+}
+
+function onHoverZoneKeydown(e: KeyboardEvent) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    openDrawer(true)
+  }
+}
+
+function onHoverZoneClick(e: MouseEvent) {
+  e.preventDefault()
+  openDrawer(true)
+}
+
+// 鼠标悬停只负责展开，不移动焦点（必须用无参包装，否则事件对象会被当成 fromKeyboard）
+const onHoverEnter = () => openDrawer()
 
 function setupHoverDrawer() {
   const zone = document.getElementById('toc-hover-zone')
@@ -333,9 +448,13 @@ function setupHoverDrawer() {
   if (!hoverMq.matches)
     return
 
-  zone.addEventListener('mouseenter', openDrawer)
+  zone.addEventListener('mouseenter', onHoverEnter)
   zone.addEventListener('mouseleave', closeDrawer)
-  container.addEventListener('mouseenter', openDrawer)
+  // 键盘用户无法 hover：在感应带上按 Enter/Space 打开抽屉
+  zone.addEventListener('keydown', onHoverZoneKeydown)
+  // 读屏/辅助技术触发的是 click 而不是 keydown
+  zone.addEventListener('click', onHoverZoneClick)
+  container.addEventListener('mouseenter', onHoverEnter)
   container.addEventListener('mouseleave', closeDrawer)
   // 点遮罩立即收起（不用延迟）
   backdrop?.addEventListener('click', onBackdropClick)
@@ -359,27 +478,32 @@ function cleanupHoverDrawer() {
   const zone = document.getElementById('toc-hover-zone')
   const container = document.getElementById('toc-container')
   const backdrop = document.getElementById('toc-backdrop')
-  zone?.removeEventListener('mouseenter', openDrawer)
+  zone?.removeEventListener('mouseenter', onHoverEnter)
   zone?.removeEventListener('mouseleave', closeDrawer)
-  container?.removeEventListener('mouseenter', openDrawer)
+  zone?.removeEventListener('keydown', onHoverZoneKeydown)
+  zone?.removeEventListener('click', onHoverZoneClick)
+  container?.removeEventListener('mouseenter', onHoverEnter)
   container?.removeEventListener('mouseleave', closeDrawer)
   backdrop?.removeEventListener('click', onBackdropClick)
   container?.classList.remove('is-open')
   container?.classList.remove('is-at-top')
   backdrop?.classList.remove('is-open')
+  zone?.setAttribute('aria-expanded', 'false')
+  if (container)
+    setDrawerModal(container, false)
+  tocReturnFocus = null
 }
 
 document.addEventListener('astro:page-load', setupHoverDrawer)
 document.addEventListener('astro:before-swap', cleanupHoverDrawer)
 
 // ═══ 移动端 FAB + 底部抽屉（<1024px）═══
-const fabMq = window.matchMedia('(max-width: 1023.98px)')
 let savedScrollY = 0
 
 function openMobileDrawer() {
   const container = document.getElementById('toc-container')
   const fab = document.getElementById('toc-fab')
-  if (!container || !fab)
+  if (!container || !fab || container.classList.contains('is-open'))
     return
   // iOS Safari 需要 position: fixed + width: 100% 才能真正锁住背景滚动，
   // 记录当前滚动位置以便关闭后恢复。
@@ -387,9 +511,11 @@ function openMobileDrawer() {
   document.documentElement.classList.add('toc-open')
   container.classList.add('is-open')
   fab.setAttribute('aria-expanded', 'true')
+  setDrawerModal(container, true)
+  focusFirstTocLink(container)
 }
 
-function closeMobileDrawer() {
+function closeMobileDrawer(restoreFocus = true) {
   const container = document.getElementById('toc-container')
   const fab = document.getElementById('toc-fab')
   if (!container || !fab)
@@ -397,7 +523,10 @@ function closeMobileDrawer() {
   container.classList.remove('is-open')
   fab.setAttribute('aria-expanded', 'false')
   document.documentElement.classList.remove('toc-open')
+  setDrawerModal(container, false)
   window.scrollTo(0, savedScrollY)
+  if (restoreFocus)
+    fab.focus()
 }
 
 function onFabClick() {
@@ -421,7 +550,7 @@ function onDocumentClick(e: Event) {
 function onDrawerLinkClick(e: Event) {
   const target = e.target as Element
   if (target?.closest('#toc-links-list a'))
-    closeMobileDrawer()
+    closeMobileDrawer(false)
 }
 
 function setupMobileDrawer() {
@@ -437,11 +566,15 @@ function cleanupMobileDrawer() {
   const container = document.getElementById('toc-container')
   container?.removeEventListener('click', onDrawerLinkClick)
   container?.classList.remove('is-open')
+  if (container)
+    setDrawerModal(container, false)
   document.documentElement.classList.remove('toc-open')
 }
 
 document.addEventListener('astro:page-load', setupMobileDrawer)
+document.addEventListener('astro:page-load', setupTocKeyboard)
 document.addEventListener('astro:before-swap', cleanupMobileDrawer)
+document.addEventListener('astro:before-swap', cleanupTocKeyboard)
 // FAB 点击走委托，注册一次即可（跨页面导航仍然有效）
 document.addEventListener('click', onDocumentClick)
 </script>
