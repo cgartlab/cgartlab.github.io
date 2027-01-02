@@ -56,8 +56,9 @@ const REEL_Z = BZ + 100
 
 const tenth = value => Math.round(value * 10) / 10
 
-const solid = (plan, z, h, P, tone = 'mid', steps = 4, bevel = 0.5, className) =>
-  k.solidSvg(k.slabOf(plan, z, h, P, steps, bevel), { tone, className })
+function solid(plan, z, h, P, tone = 'mid', steps = 4, bevel = 0.5, className) {
+  return k.solidSvg(k.slabOf(plan, z, h, P, steps, bevel), { tone, className })
+}
 
 export function buildCinema(P, options = {}) {
   const caption = options.caption || ''
@@ -221,7 +222,15 @@ export function buildCinema(P, options = {}) {
   const lens = []
   lens.push(solid({ x: HEAD.x + 4, y: -12, w: 16, d: 24, r: 2 }, BZ + 50, 14, P, 'mid'))
   lens.push(k.solidSvg(G.solidOf([
-    [0, 7], [2, 7], [2, 8.4], [10, 8.4], [10, 7.2], [18, 7.2], [18, 9.2], [26, 9.2], [26, 7.6],
+    [0, 7],
+    [2, 7],
+    [2, 8.4],
+    [10, 8.4],
+    [10, 7.2],
+    [18, 7.2],
+    [18, 9.2],
+    [26, 9.2],
+    [26, 7.6],
   ], LENS, P), { tone: 'hi' }))
   const brass = G.ringBand(-2, 3.4, 7, 9.6, LENS, P)
   lens.push(`<path class="home-brass" d="${[...brass.shades, brass.top].join('')}"/>`)

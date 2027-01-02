@@ -13,28 +13,28 @@ updates:
     groups:
       astro-core:
         patterns:
-          - 'astro'
+          - astro
           - '@astrojs/*'
-          - 'astro-compress'
-          - 'astro-og-canvas'
+          - astro-compress
+          - astro-og-canvas
       patch-updates:
         patterns:
           - '*'
         exclude-patterns:
-          - 'astro'
+          - astro
           - '@astrojs/*'
-          - 'astro-compress'
-          - 'astro-og-canvas'
+          - astro-compress
+          - astro-og-canvas
         update-types:
           - patch
       minor-updates:
         patterns:
           - '*'
         exclude-patterns:
-          - 'astro'
+          - astro
           - '@astrojs/*'
-          - 'astro-compress'
-          - 'astro-og-canvas'
+          - astro-compress
+          - astro-og-canvas
         update-types:
           - minor
     ignore:

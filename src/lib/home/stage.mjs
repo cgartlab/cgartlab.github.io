@@ -91,7 +91,8 @@ function excerptLines(body, width, rows) {
     if (chars[cursor + take] && /\S/.test(chars[cursor + take - 1] ?? ' ') && /\S/.test(chars[cursor + take])) {
       let back = take
       while (back > width * 0.5 && chars[cursor + back - 1] !== ' ') back--
-      if (chars[cursor + back - 1] === ' ') take = back - 1
+      if (chars[cursor + back - 1] === ' ')
+        take = back - 1
     }
     if (take <= 0)
       take = Math.min(width, chars.length - cursor)
@@ -101,7 +102,7 @@ function excerptLines(body, width, rows) {
       cursor++
   }
   if (cursor < chars.length && lines.length) {
-    const last = lines[lines.length - 1]
+    const last = lines.at(-1)
     lines[lines.length - 1] = `${[...last].slice(0, width - 1).join('')}…`
   }
   return lines.filter(Boolean)

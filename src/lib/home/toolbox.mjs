@@ -33,9 +33,9 @@ import { axisStyle, boxSvg, faceMatrix, facePath, frameOf } from './frame.mjs'
  */
 
 const SHELL = { x: -84, y: -37, w: 168, d: 74, r: 6 }
-const WALL = 5, BASE_H = 23, LID_H = 70, LID_TH = 7
-const FLOOR_Z = TOP + BASE_H, RIM_Z = TOP + 30, HINGE_Z = TOP + 27, LID_TOP = RIM_Z + LID_TH
-const BACK = SHELL.y, FRONT = SHELL.y + SHELL.d
+const WALL = 5; const BASE_H = 23; const LID_H = 70; const LID_TH = 7
+const FLOOR_Z = TOP + BASE_H; const RIM_Z = TOP + 30; const HINGE_Z = TOP + 27; const LID_TOP = RIM_Z + LID_TH
+const BACK = SHELL.y; const FRONT = SHELL.y + SHELL.d
 const LID = frameOf({ pitch: 105, origin: [0, BACK, HINGE_Z] })
 const IN = { x0: -79, y0: -32, x1: 79, y1: 32 }
 const TRAY_X = [[-79, -5], [-3, 37], [39, 79]]
@@ -44,7 +44,7 @@ const DIVIDERS = [-5, 37]
 /** The plane the well floor is painted on — everything in the trays sits here. */
 const FZ = FLOOR_Z + 0.06
 
-const num = (n) => Number(n.toFixed(3))
+const num = n => Number(n.toFixed(3))
 
 const solid = (plan, z, h, P, tone = 'mid', steps = 4, bevel = 0.5) => k.solidSvg(k.slabOf(plan, z, h, P, steps, bevel), { tone })
 
@@ -59,8 +59,9 @@ const solid = (plan, z, h, P, tone = 'mid', steps = 4, bevel = 0.5) => k.solidSv
  * vector it arrives along, how far it travels and the pivot it turns about.
  * The stylesheet reads nothing else, so no entry motion is guessed by eye.
  */
-const part = (name, step, axis, items) =>
-  `<g class="home-part" data-part="${name}" style="--step:${step}${axis ? `;${axis}` : ''}">${items.join('')}</g>`
+function part(name, step, axis, items) {
+  return `<g class="home-part" data-part="${name}" style="--step:${step}${axis ? `;${axis}` : ''}">${items.join('')}</g>`
+}
 
 /**
  * The stroke a part is fitted along, as the CSS it needs.
@@ -76,14 +77,14 @@ function stroke(P, seat, dir, half, travel) {
   const [x, y, z] = seat
   const [dx, dy, dz] = dir
   const n = Math.hypot(dx, dy, dz) || 1
-  const end = (sign) => [x + (sign * dx * half) / n, y + (sign * dy * half) / n, z + (sign * dz * half) / n]
+  const end = sign => [x + (sign * dx * half) / n, y + (sign * dy * half) / n, z + (sign * dz * half) / n]
   return axisStyle(P, end(-1), end(1), travel)
 }
 
 /** Fill an already-projected path with one of the four shades. */
 const paint = (d, shade, tone = 'faint') => `<path class="iso-shade" data-shade="${shade}" d="${d}"/>${k.lineSvg(d, { tone })}`
 
-const faceQuad = (pts, P, shade, tone) => paint(k.pathOf(pts.map((p) => k.iso(p, P)), true), shade, tone)
+const faceQuad = (pts, P, shade, tone) => paint(k.pathOf(pts.map(p => k.iso(p, P)), true), shade, tone)
 const topRect = (x0, y0, x1, y1, z, P, shade, tone) => faceQuad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], P, shade, tone)
 const frontRect = (x0, z0, x1, z1, y, P, shade, tone) => faceQuad([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], P, shade, tone)
 /** A rounded plan filled in one shade, lying at height z. */
@@ -94,15 +95,17 @@ const flat = (d, cls, tone) => `<path class="${cls}" d="${d}"/>${tone ? k.lineSv
 const flatPlan = (ring, z, P, cls, tone) => flat(k.pathOf(ring.map(([x, y]) => k.iso([x, y, z], P)), true), cls, tone)
 
 /** A line of engraving on the near panel, laid on its own face plane. */
-const frontText = (x, z, text, size, tone, P, anchor = 'start') =>
-  k.faceTextSvg(k.sideMatrix([x, FRONT + 0.3], z, P, 'left'), text, { size, tone, anchor })
+function frontText(x, z, text, size, tone, P, anchor = 'start') {
+  return k.faceTextSvg(k.sideMatrix([x, FRONT + 0.3], z, P, 'left'), text, { size, tone, anchor })
+}
 
 /** A circle on the near panel — a rivet head, not a plan circle. */
-const faceCircle = (cx, cz, r, y, P, n = 12) =>
-  k.pathOf(Array.from({ length: n }, (_, i) => {
+function faceCircle(cx, cz, r, y, P, n = 12) {
+  return k.pathOf(Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2
     return k.iso([cx + r * Math.cos(a), y, cz + r * Math.sin(a)], P)
   }), true)
+}
 
 // ---- the lid -------------------------------------------------------------
 //
@@ -154,8 +157,9 @@ function lidRect([u0, v0, u1, v1], r, P, w = LW) {
 const lidLine = (pts, tone, P, w = LW) => k.lineSvg(facePath(LID, pts.map(([u, v]) => [u, v, w]), P), { tone })
 
 /** Type laid on the lid: u runs right, v runs down the page. */
-const lidText = (u, v, text, size, tone, P, anchor = 'start') =>
-  k.faceTextSvg(faceMatrix(LID, [u, v, LW], [1, 0, 0], [0, -1, 0], P), text, { size, tone, anchor })
+function lidText(u, v, text, size, tone, P, anchor = 'start') {
+  return k.faceTextSvg(faceMatrix(LID, [u, v, LW], [1, 0, 0], [0, -1, 0], P), text, { size, tone, anchor })
+}
 
 // --- the app glyphs -------------------------------------------------------
 //
@@ -163,9 +167,9 @@ const lidText = (u, v, text, size, tone, P, anchor = 'start') =>
 // tile is a printed chip, not a solid: at eleven units across, a bevel would be
 // invisible, so the mark carries the whole read.
 
-const ink = (d) => `<path class="home-lid-ink" d="${d}"/>`
-const carve = (d) => `<path class="home-lid-carve" d="${d}"/>`
-const trace = (d) => `<path class="home-lid-trace" d="${d}"/>`
+const ink = d => `<path class="home-lid-ink" d="${d}"/>`
+const carve = d => `<path class="home-lid-carve" d="${d}"/>`
+const trace = d => `<path class="home-lid-trace" d="${d}"/>`
 
 const APPS = [
   // Figma — a pen nib
@@ -246,15 +250,42 @@ const APPS = [
 // they ride as <title> on each tile: the drawing stays a drawing, and the
 // board still says what it is holding.
 const APP_NAMES = [
-  'Figma', 'ColorHunt', 'OpenCode', 'OpenClaw', 'VSCode', 'Obsidian', 'Affine', 'Blinko',
-  'Docker', 'PVE', 'FnOS', 'Argus', 'Men', 'Cinema 4D', 'After Effects', 'Photoshop',
+  'Figma',
+  'ColorHunt',
+  'OpenCode',
+  'OpenClaw',
+  'VSCode',
+  'Obsidian',
+  'Affine',
+  'Blinko',
+  'Docker',
+  'PVE',
+  'FnOS',
+  'Argus',
+  'Men',
+  'Cinema 4D',
+  'After Effects',
+  'Photoshop',
 ]
 
 /** The real favicon of each tool, copied into public/icons/tools. */
 const ICONS = [
-  'figma.png', 'colorhunt.svg', 'opencode.ico', 'openclaw.svg', 'vscode.ico', 'obsidian.ico',
-  'affine.ico', 'blinko.png', 'docker.svg', 'pve.ico', 'fnos.ico', 'argus.png',
-  'men.svg', 'cinema4d.svg', 'aftereffects.svg', 'photoshop.svg',
+  'figma.png',
+  'colorhunt.svg',
+  'opencode.ico',
+  'openclaw.svg',
+  'vscode.ico',
+  'obsidian.ico',
+  'affine.ico',
+  'blinko.png',
+  'docker.svg',
+  'pve.ico',
+  'fnos.ico',
+  'argus.png',
+  'men.svg',
+  'cinema4d.svg',
+  'aftereffects.svg',
+  'photoshop.svg',
 ]
 
 const FRIENDS = ['阮一峰', '卢昌海', '李笑来', 'Tw93', 'Richard Chan', 'Yihui Xie', 'Takuya Matsuyama', 'Bo.Ke']
@@ -266,11 +297,12 @@ const TILE_GRID = [-40, 32.75]
 const LINKS_ZONE = [3, 73]
 
 /** A circle on the lid's face — a screw head, not a plan circle. */
-const lidRing = (cu, cv, r, P, w = LW) =>
-  facePath(LID, Array.from({ length: 14 }, (_, i) => {
+function lidRing(cu, cv, r, P, w = LW) {
+  return facePath(LID, Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2
     return [cu + r * Math.cos(a), cv + r * Math.sin(a), w]
   }), P)
+}
 
 /**
  * One app chip, as its own sub-assembly. The board is not printed in one pass:
@@ -482,7 +514,7 @@ const DIAL = { x: 62, z: TOP + 24.3, r: 3.9, collar: 5.3, face: 2.5 }
 const DIAL_F = G.frameAlong([DIAL.x, FRONT, DIAL.z], [0, 1, 0])
 /** Screen degrees from straight up, and the frame angles they project from. */
 const DETENTS = [-55, 0, 55]
-const MARKS = DETENTS.map((deg) => 90 - deg)
+const MARKS = DETENTS.map(deg => 90 - deg)
 
 /** A bar lying on the front face, from (x0, z0) to (x1, z1). */
 function faceBar(x0, z0, x1, z1, w, y, P) {
@@ -491,14 +523,14 @@ function faceBar(x0, z0, x1, z1, w, y, P) {
   const len = Math.hypot(dx, dz) || 1
   const nx = (-dz / len) * w
   const nz = (dx / len) * w
-  return k.pathOf([[x0 + nx, y, z0 + nz], [x1 + nx, y, z1 + nz], [x1 - nx, y, z1 - nz], [x0 - nx, y, z0 - nz]].map((p) => k.iso(p, P)), true)
+  return k.pathOf([[x0 + nx, y, z0 + nz], [x1 + nx, y, z1 + nz], [x1 - nx, y, z1 - nz], [x0 - nx, y, z0 - nz]].map(p => k.iso(p, P)), true)
 }
 
 function dialSvg(P) {
   const y = FRONT
   const [cx, cy] = k.iso([DIAL.x, y + DIAL.face, DIAL.z], P)
   const at = (dx, dz) => k.iso([DIAL.x + dx, y + DIAL.face + 0.08, DIAL.z + dz], P)
-  const rad = (deg) => (deg * Math.PI) / 180
+  const rad = deg => (deg * Math.PI) / 180
   const out = [`<g class="home-dial" role="button" tabindex="0" aria-label="切换资源板块" data-position="0">`]
 
   // the boss the whole switch is mounted on
@@ -524,7 +556,13 @@ function dialSvg(P) {
   // the pointer: the one part the detents turn
   out.push(`<g class="home-dial-pointer" style="transform-origin:${num(cx)}px ${num(cy)}px">`)
   out.push(`<path class="home-dial-mark" d="${k.pathOf([
-    at(-0.42, -1.0), at(-0.42, 1.5), at(-1.05, 1.5), at(0, 2.95), at(1.05, 1.5), at(0.42, 1.5), at(0.42, -1.0),
+    at(-0.42, -1.0),
+    at(-0.42, 1.5),
+    at(-1.05, 1.5),
+    at(0, 2.95),
+    at(1.05, 1.5),
+    at(0.42, 1.5),
+    at(0.42, -1.0),
   ], true)}"/>`)
   out.push('</g>')
   out.push(k.solidSvg(G.disc(DIAL.face, DIAL.face + 0.14, 0.78, DIAL_F, P), { tone: 'mid' }))
@@ -567,14 +605,17 @@ function legRing(from, to, w0, w1) {
   return [[ax + nx * w0, ay + ny * w0], [bx + nx * w1, by + ny * w1], [bx - nx * w1, by - ny * w1], [ax - nx * w0, ay - ny * w0]]
 }
 
-const hexSection = (r) => Array.from({ length: 6 }, (_, i) => {
-  const a = (i / 6) * Math.PI * 2 + Math.PI / 6
-  return [r * Math.cos(a), r * Math.sin(a)]
-})
+function hexSection(r) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6
+    return [r * Math.cos(a), r * Math.sin(a)]
+  })
+}
 
 /** One object in a set: the wrapper the changeover staggers, the group it hovers. */
-const item = (index, cls, inner, origin) =>
-  `<g class="home-set-item" style="--i:${index}"><g class="${cls}"${origin ? ` style="transform-origin:${origin}"` : ''}>${inner}</g></g>`
+function item(index, cls, inner, origin) {
+  return `<g class="home-set-item" style="--i:${index}"><g class="${cls}"${origin ? ` style="transform-origin:${origin}"` : ''}>${inner}</g></g>`
+}
 
 /** An invisible pad so a pencil or a clip can still be pointed at. */
 const hitPad = (x0, y0, x1, y1, P) => `<path class="home-set-hit" d="${k.pathOf([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => k.iso([x, y, FZ], P)), true)}"/>`
@@ -704,9 +745,12 @@ function bookSvg(P) {
   // the ribbon, lying back over the cover and over the fore-edge
   out.push(flatPlan(k.ringOf({ x: -52, y: -12, w: 1.9, d: 13.6, r: 0.2 }, 2), FZ + h + 0.1, P, 'home-set-s3'))
   out.push(paint(k.pathOf([
-    [-52, -1.1, FZ + 1.2], [-50.05, -1.1, FZ + 0.4], [-48.1, -1.1, FZ + 1.2],
-    [-48.1, -1.1, FZ + h + 0.12], [-52, -1.1, FZ + h + 0.12],
-  ].map((p) => k.iso(p, P)), true), 2, 'mid'))
+    [-52, -1.1, FZ + 1.2],
+    [-50.05, -1.1, FZ + 0.4],
+    [-48.1, -1.1, FZ + 1.2],
+    [-48.1, -1.1, FZ + h + 0.12],
+    [-52, -1.1, FZ + h + 0.12],
+  ].map(p => k.iso(p, P)), true), 2, 'mid'))
   return out.join('')
 }
 
@@ -744,9 +788,24 @@ function memoPad(P) {
 function clipSvg(cx, cy, P) {
   const at = (u, v) => k.iso([cx + u, cy + v, FZ + 0.12], P)
   const d = k.pathOf([
-    at(0, 4.4), at(-1.5, 4.4), at(-2.6, 3.3), at(-2.6, 1.6), at(-2.6, -1.9),
-    at(-2.6, -3.4), at(-1.4, -4.4), at(0, -4.4), at(1.4, -4.4), at(2.6, -3.4), at(2.6, -1.9),
-    at(2.6, 2.1), at(2.6, 3.4), at(1.6, 4.2), at(0.6, 4.2), at(-0.5, 4.2), at(-1.4, 3.3), at(-1.4, 2.1),
+    at(0, 4.4),
+    at(-1.5, 4.4),
+    at(-2.6, 3.3),
+    at(-2.6, 1.6),
+    at(-2.6, -1.9),
+    at(-2.6, -3.4),
+    at(-1.4, -4.4),
+    at(0, -4.4),
+    at(1.4, -4.4),
+    at(2.6, -3.4),
+    at(2.6, -1.9),
+    at(2.6, 2.1),
+    at(2.6, 3.4),
+    at(1.6, 4.2),
+    at(0.6, 4.2),
+    at(-0.5, 4.2),
+    at(-1.4, 3.3),
+    at(-1.4, 2.1),
     at(-1.4, -1.4),
   ])
   return `<path class="home-clip-wire" d="${d}"/>`
@@ -893,8 +952,10 @@ function setAuthor(P) {
   return [a, b, c]
 }
 
-/** One set, wrapped so the dial can swap it. Each bay carries the axis its own
- *  tray is lowered along, because a set is three drops, not one. */
+/**
+ * One set, wrapped so the dial can swap it. Each bay carries the axis its own
+ *  tray is lowered along, because a set is three drops, not one.
+ */
 function traySet(index, bays, axes) {
   return `<g class="home-tray-set" data-set="${index}">${bays
     .map((body, bay) => `<g class="home-case-tray" data-index="${bay}" style="${axes[bay]}">${body}</g>`)
@@ -958,13 +1019,13 @@ export function buildToolbox(P, options = {}) {
     [0, BACK + WALL / 2, FLOOR_Z],
     [SHELL.x + WALL / 2, 0, FLOOR_Z],
     [SHELL.x + SHELL.w - WALL / 2, 0, FLOOR_Z],
-  ].map((seat) => stroke(P, seat, [0, 0, 1], (RIM_Z - FLOOR_Z) / 2, 6))
+  ].map(seat => stroke(P, seat, [0, 0, 1], (RIM_Z - FLOOR_Z) / 2, 6))
 
   // --- the partitions -----------------------------------------------------
   // Two full-height dividers make the three bays. Each carries a machined rail
   // on top: the rail is the part that reads at homepage scale, and it is what
   // the shut lid actually lands on.
-  const dividers = DIVIDERS.map((x) => [
+  const dividers = DIVIDERS.map(x => [
     solid({ x, y: IN.y0, w: 2, d: IN.y1 - IN.y0, r: 0.5 }, FLOOR_Z, RIM_Z - FLOOR_Z, P, 'mid'),
     solid({ x: x - 0.9, y: IN.y0, w: 3.8, d: IN.y1 - IN.y0, r: 0.9 }, RIM_Z - 2.4, 2.4, P, 'hi', 4, 0.5),
   ])
@@ -1021,7 +1082,7 @@ export function buildToolbox(P, options = {}) {
   const seats = []
   TRAY_X.forEach(([a, b], i) => {
     const seat = [`<g class="home-seat" data-seat="${i}">`]
-    seat.push(k.lineSvg(k.pathOf([[a + 3, FRONT + 0.2, TOP + 10], [b - 3, FRONT + 0.2, TOP + 10], [b - 3, FRONT + 0.2, TOP + 17], [a + 3, FRONT + 0.2, TOP + 17]].map((p) => k.iso(p, P)), true), { tone: 'faint', className: 'home-seat-plate' }))
+    seat.push(k.lineSvg(k.pathOf([[a + 3, FRONT + 0.2, TOP + 10], [b - 3, FRONT + 0.2, TOP + 10], [b - 3, FRONT + 0.2, TOP + 17], [a + 3, FRONT + 0.2, TOP + 17]].map(p => k.iso(p, P)), true), { tone: 'faint', className: 'home-seat-plate' }))
     const lamp = G.frameAlong([a + 6.6, FRONT + 0.3, TOP + 13.5], [0, 1, 0])
     seat.push(`<path class="home-seat-lamp" d="${G.circleOf(lamp, 0, 1.05, P, 16)}"/>`)
     seat.push(k.lineSvg(G.circleOf(lamp, 0.02, 1.05, P, 16), { tone: 'faint' }))
@@ -1039,9 +1100,11 @@ export function buildToolbox(P, options = {}) {
   const [p0, pz0, p1, pz1] = PLATE
   const py = FRONT + 0.3
   const plateQuad = (dx, dz, dy = 0) => k.pathOf([
-    [p0 + dx, py + dy, pz0 + dz], [p1 - dx, py + dy, pz0 + dz],
-    [p1 - dx, py + dy, pz1 - dz], [p0 + dx, py + dy, pz1 - dz],
-  ].map((p) => k.iso(p, P)), true)
+    [p0 + dx, py + dy, pz0 + dz],
+    [p1 - dx, py + dy, pz0 + dz],
+    [p1 - dx, py + dy, pz1 - dz],
+    [p0 + dx, py + dy, pz1 - dz],
+  ].map(p => k.iso(p, P)), true)
   const plate = [
     `<path class="home-tb-plate" d="${plateQuad(0, 0)}"/>`,
     k.lineSvg(plateQuad(0, 0), { tone: 'lo' }),
@@ -1050,9 +1113,10 @@ export function buildToolbox(P, options = {}) {
     frontText(p0 + 3.4, pz0 + 2.0, 'TB-04', 2.9, 'mid', P),
   ]
   const rivets = []
-  for (const x of [p0 + 1.8, p1 - 1.8])
+  for (const x of [p0 + 1.8, p1 - 1.8]) {
     for (const z of [pz0 + 1, pz1 - 1])
       rivets.push(part('tb-rivet', rivets.length, stroke(P, [x, py, z], [0, -1, 0], 2.5, 5), [k.lineSvg(faceCircle(x, z, 0.62, py + 0.03, P), { tone: 'faint' })]))
+  }
 
   // --- the switch ---------------------------------------------------------
   const dial = [dialSvg(P)]
@@ -1100,9 +1164,11 @@ export function buildToolbox(P, options = {}) {
 
 export function toolboxBounds() {
   const out = [...k.boxCorners(SHELL, TOP, RIM_Z)]
-  for (const u of [-84, 84])
-    for (const v of [0, LID_H])
+  for (const u of [-84, 84]) {
+    for (const v of [0, LID_H]) {
       for (const w of [-4.6, 2]) out.push(LID.at(u, v, w))
+    }
+  }
   out.push([SHELL.x, FRONT + 4.6, TOP + 3], [SHELL.x + SHELL.w, FRONT + 4.6, TOP + 3])
   return out
 }

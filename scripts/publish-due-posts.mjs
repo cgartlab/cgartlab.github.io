@@ -16,18 +16,20 @@ const SHENMEI_DIR = path.join(POSTS_DIR, 'shenmei')
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
 const dateIdx = args.indexOf('--date')
-const today =
-  dateIdx !== -1 && /^\d{4}-\d{2}-\d{2}$/.test(args[dateIdx + 1] ?? '')
+const today
+  = dateIdx !== -1 && /^\d{4}-\d{2}-\d{2}$/.test(args[dateIdx + 1] ?? '')
     ? args[dateIdx + 1]
     : new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10) // 北京时间
 
 function parseFrontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  if (!m) return null
+  if (!m)
+    return null
   const fm = {}
   for (const line of m[1].split(/\r?\n/)) {
-    const kv = line.match(/^([A-Za-z][\w-]*):\s*(.*)$/)
-    if (kv) fm[kv[1]] = kv[2].trim()
+    const kv = line.match(/^([A-Z][\w-]*):\s*(.*)$/i)
+    if (kv)
+      fm[kv[1]] = kv[2].trim()
   }
   return fm
 }
@@ -35,20 +37,24 @@ function parseFrontmatter(text) {
 const due = []
 // 扫 shenmei/ 子目录；同时兼容该目录尚未建立时的根目录（防止迁移途中漏发）
 const scanDirs = fs.existsSync(SHENMEI_DIR) ? [SHENMEI_DIR] : [POSTS_DIR]
-for (const name of scanDirs.flatMap((dir) =>
-  fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f)),
+for (const name of scanDirs.flatMap(dir =>
+  fs.readdirSync(dir).filter(f => f.endsWith('.md')).map(f => path.join(dir, f)),
 ).sort()) {
   const file = name
   const text = fs.readFileSync(file, 'utf8')
   const fm = parseFrontmatter(text)
-  if (!fm || !fm.abbrlink?.startsWith(SHENMEI_PREFIX)) continue
-  if (fm.draft !== 'true') continue
+  if (!fm || !fm.abbrlink?.startsWith(SHENMEI_PREFIX))
+    continue
+  if (fm.draft !== 'true')
+    continue
   const published = fm.published?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1]
-  if (!published || published > today) continue
+  if (!published || published > today)
+    continue
 
   if (!dryRun) {
     const next = text.replace(/^draft: true$/m, 'draft: false')
-    if (next === text) throw new Error(`${file}: 未找到 draft: true，中止`)
+    if (next === text)
+      throw new Error(`${file}: 未找到 draft: true，中止`)
     fs.writeFileSync(file, next)
   }
   due.push(`${fm.abbrlink} (${published})`)
@@ -56,4 +62,4 @@ for (const name of scanDirs.flatMap((dir) =>
 
 console.log(`北京日期 ${today}，到期草稿 ${due.length} 篇${dryRun ? '（dry-run，未写入）' : ''}`)
 for (const item of due) console.log(`  发布 ${item}`)
-console.log(due.length === 0 ? '无待发布内容' : `LIST=${due.map((d) => d.split(' ')[0]).join(',')}`)
+console.log(due.length === 0 ? '无待发布内容' : `LIST=${due.map(d => d.split(' ')[0]).join(',')}`)

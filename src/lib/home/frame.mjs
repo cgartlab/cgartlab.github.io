@@ -55,7 +55,7 @@ export function faceMatrix(F, origin, uAxis, vAxis, P) {
   const o = k.iso(F.at(...origin), P)
   const a = k.iso(F.at(origin[0] + uAxis[0], origin[1] + uAxis[1], origin[2] + uAxis[2]), P)
   const b = k.iso(F.at(origin[0] + vAxis[0], origin[1] + vAxis[1], origin[2] + vAxis[2]), P)
-  const f = (n) => Number(n.toFixed(4))
+  const f = n => Number(n.toFixed(4))
   return `matrix(${f(a[0] - o[0])},${f(a[1] - o[1])},${f(b[0] - o[0])},${f(b[1] - o[1])},${f(o[0])},${f(o[1])})`
 }
 
@@ -76,14 +76,14 @@ function hull(points) {
   const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
   const lower = []
   for (const p of sorted) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0)
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower.at(-1), p) <= 0)
       lower.pop()
     lower.push(p)
   }
   const upper = []
   for (let i = sorted.length - 1; i >= 0; i--) {
     const p = sorted[i]
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0)
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper.at(-1), p) <= 0)
       upper.pop()
     upper.push(p)
   }
@@ -126,7 +126,7 @@ export function boxSvg(F, box, P, { tone = 'mid', className, skip = [] } = {}) {
       v + b * vd,
       w + c * wh,
     ])
-    const projected = corners.map((p) => k.iso(F.at(...p), P))
+    const projected = corners.map(p => k.iso(F.at(...p), P))
     const depth = corners.reduce((sum, p) => sum + k.depthOf(F.at(...p), P), 0) / 4
     const up = Math.abs(n[2])
     const lit = (n[0] * -sinA + n[1] * cosA + 1) / 2
@@ -134,7 +134,7 @@ export function boxSvg(F, box, P, { tone = 'mid', className, skip = [] } = {}) {
   })
   visible.sort((a, b) => a.depth - b.depth)
   const parts = []
-  const all = visible.flatMap((f) => f.projected)
+  const all = visible.flatMap(f => f.projected)
   parts.push(`<path class="iso-fill" d="${k.pathOf(hull(all), true)}"/>`)
   for (const face of visible) {
     const d = k.pathOf(face.projected, true)

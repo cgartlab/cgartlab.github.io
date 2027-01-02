@@ -177,9 +177,9 @@ const BEAT = { min: 140, max: 700 }
 
 /** A fixed pseudo-random in [0, 1): the wall is dealt the same way every build. */
 function rnd(seed) {
-  let t = (seed + 0x9e3779b9) | 0
-  t = Math.imul(t ^ (t >>> 16), 0x21f0aaad)
-  t = Math.imul(t ^ (t >>> 15), 0x735a2d97)
+  let t = (seed + 0x9E3779B9) | 0
+  t = Math.imul(t ^ (t >>> 16), 0x21F0AAAD)
+  t = Math.imul(t ^ (t >>> 15), 0x735A2D97)
   return ((t ^ (t >>> 15)) >>> 0) / 4294967296
 }
 
@@ -230,22 +230,24 @@ function layout(count) {
   return { seats }
 }
 
-/** One sub-assembly. Each run is a contiguous stretch of what already painted
+/**
+ * One sub-assembly. Each run is a contiguous stretch of what already painted
  *  together, so wrapping it changes no painter's order — only which assembly a
  *  path belongs to. `--step` is the shared settle contract in home.css;
  *  labels.css replaces it with the real assembly. `axis` is the part's own fit
  *  axis from `axisStyle`, or '' for a part that folds on a hinge and only needs
- *  the pivot. */
+ *  the pivot.
+ */
 function part(name, step, axis, ...items) {
   const style = axis ? `--step:${step};${axis}` : `--step:${step}`
   return `<g class="home-part" data-part="${name}" style="${style}">${items.join('')}</g>`
 }
 
-const HAN = /[\u3000-\u9fff\uff00-\uffef]/
+const HAN = /[\u3000-\u9FFF\uFF00-\uFFEF]/
 /** Rough advance in em, so a nine-character tag still fits the paper. */
-const measure = (text) => [...text].reduce((n, ch) => n + (HAN.test(ch) ? 1 : 0.62), 0)
+const measure = text => [...text].reduce((n, ch) => n + (HAN.test(ch) ? 1 : 0.62), 0)
 /** The sheet's inner measure, and the type that fits it. */
-const inkOf = (card) => card.w * 0.8
+const inkOf = card => card.w * 0.8
 const sizeOf = (text, card) => Math.min(card.w * 0.17, inkOf(card) / Math.max(1, measure(text)))
 /**
  * A tag too long for the sheet at reading size is clipped with an ellipsis
@@ -262,14 +264,18 @@ function printed(text, card) {
   return `${chars.slice(0, keep).join('')}…`
 }
 
-/** An attribute-safe copy of a tag: the net reads these back as the label it
+/**
+ * An attribute-safe copy of a tag: the net reads these back as the label it
  *  shows on hover, so the printed sheet can stay clipped while the label keeps
- *  the whole word. */
-const attr = text => String(text)
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;')
+ *  the whole word.
+ */
+function attr(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
 
 /** A rounded rectangle in card space: u across, w up the card. */
 function cardRing({ w, h, r }) {
@@ -311,7 +317,7 @@ function rocker(x, z, P, w = 17, h = 9) {
 /** Half arc over the roll: an end rib of the clear cover. */
 function rib(x, P) {
   const r = ROLL.r + 1.8
-  const at = (t) => k.iso([x, ROLL.y + r * Math.cos(t), ROLL_Z + r * Math.sin(t)], P)
+  const at = t => k.iso([x, ROLL.y + r * Math.cos(t), ROLL_Z + r * Math.sin(t)], P)
   return k.pathOf(Array.from({ length: 15 }, (_, i) => at((Math.PI * i) / 14)))
 }
 
@@ -364,18 +370,23 @@ function paperGuide(P) {
     out.push(boxSvg(GUIDE_F, { u, v: 0.6, w: GUIDE.h, uw: 3.4, vd: GUIDE.d - 1.4, wh: 2.4 }, P, { tone: 'hi' }))
   for (const u of [-13, 13]) {
     out.push(k.lineSvg(k.pathOf([
-      k.iso(GUIDE_F.at(u, 1.2, GUIDE.h + 0.1), P), k.iso(GUIDE_F.at(u, GUIDE.d - 1.2, GUIDE.h + 0.1), P),
+      k.iso(GUIDE_F.at(u, 1.2, GUIDE.h + 0.1), P),
+      k.iso(GUIDE_F.at(u, GUIDE.d - 1.2, GUIDE.h + 0.1), P),
     ]), { tone: 'faint' }))
   }
   return out.join('')
 }
 
-/** The mouth's rectangle on the front plane — the dark recess, and the window
- *  anything seated inside it is clipped to. */
+/**
+ * The mouth's rectangle on the front plane — the dark recess, and the window
+ *  anything seated inside it is clipped to.
+ */
 function mouthPath(P) {
   return k.pathOf([
-    k.iso([SLOT.x, FRONT + 0.06, SLOT.z - SLOT.h / 2], P), k.iso([SLOT.x + SLOT.w, FRONT + 0.06, SLOT.z - SLOT.h / 2], P),
-    k.iso([SLOT.x + SLOT.w, FRONT + 0.06, SLOT.z + SLOT.h / 2], P), k.iso([SLOT.x, FRONT + 0.06, SLOT.z + SLOT.h / 2], P),
+    k.iso([SLOT.x, FRONT + 0.06, SLOT.z - SLOT.h / 2], P),
+    k.iso([SLOT.x + SLOT.w, FRONT + 0.06, SLOT.z - SLOT.h / 2], P),
+    k.iso([SLOT.x + SLOT.w, FRONT + 0.06, SLOT.z + SLOT.h / 2], P),
+    k.iso([SLOT.x, FRONT + 0.06, SLOT.z + SLOT.h / 2], P),
   ], true)
 }
 
@@ -389,7 +400,11 @@ function pinchRoller(P) {
   const left = PINCH.x - PINCH.gap / 2
   const right = PINCH.x + PINCH.gap / 2
   const out = [k.solidSvg(k.slabOf({
-    x: left - PINCH.r - 0.4, y: FRONT - 0.5, w: right - left + PINCH.r * 2 + 0.8, d: 2.2, r: 1,
+    x: left - PINCH.r - 0.4,
+    y: FRONT - 0.5,
+    w: right - left + PINCH.r * 2 + 0.8,
+    d: 2.2,
+    r: 1,
   }, PINCH.z - 3.4, 3.4, P, 4, 0.5), { tone: 'lo' })]
   // the mouth is the window: everything below the lip is cut away
   out.push(`<defs><clipPath id="lb-pinch-clip"><path d="${mouthPath(P)}"/></clipPath></defs>`)
@@ -406,8 +421,10 @@ function pinchRoller(P) {
   return out.join('')
 }
 
-/** The badge: a stamped plate riveted under the vent, carrying the name the
- *  machine prints its tickets in. */
+/**
+ * The badge: a stamped plate riveted under the vent, carrying the name the
+ *  machine prints its tickets in.
+ */
 function namePlate(P, caption) {
   const plan = PLATE_PLAN
   const out = [
@@ -437,23 +454,29 @@ function lidLatch(P) {
   return out.join('')
 }
 
-/** The waste drawer: the blade trims the liner, and the offcuts drop through the
- *  mouth in its face. It slides home under the switch, on the panel's lower left. */
+/**
+ * The waste drawer: the blade trims the liner, and the offcuts drop through the
+ *  mouth in its face. It slides home under the switch, on the panel's lower left.
+ */
 function wasteBin(P) {
   const plan = BIN_PLAN
   const face = plan.y + plan.d
   const out = [k.solidSvg(k.slabOf(plan, BIN.z, BIN.h, P, 4, 0.8), { tone: 'mid' })]
   const mouth = k.pathOf([
-    k.iso([-50, face, BIN.z + 3.4], P), k.iso([-41, face, BIN.z + 3.4], P),
-    k.iso([-41, face, BIN.z + 6], P), k.iso([-50, face, BIN.z + 6], P),
+    k.iso([-50, face, BIN.z + 3.4], P),
+    k.iso([-41, face, BIN.z + 3.4], P),
+    k.iso([-41, face, BIN.z + 6], P),
+    k.iso([-50, face, BIN.z + 6], P),
   ], true)
   out.push(`<path class="home-cavity" d="${mouth}"/>`)
   out.push(k.solidSvg(k.slabOf({ x: -50.5, y: face - 0.2, w: 10, d: 1, r: 0.5 }, BIN.z + 1.2, 1.8, P, 4, 0.4), { tone: 'hi' }))
   return out.join('')
 }
 
-/** The blade bar: it seats on the panel's top edge and trims each label off the
- *  strip as it leaves the mouth. */
+/**
+ * The blade bar: it seats on the panel's top edge and trims each label off the
+ *  strip as it leaves the mouth.
+ */
 function cutterBar(P) {
   return k.solidSvg(k.slabOf({ x: SLOT.x - 2, y: FRONT - 1, w: SLOT.w + 4, d: 2.6, r: 1 }, CUTTER, 2.4, P, 4, 0.6), { tone: 'hi' })
     + k.lineSvg(k.segment([SLOT.x - 1, FRONT + 1.7, CUTTER - 0.2], [SLOT.x + SLOT.w + 1, FRONT + 1.7, CUTTER - 0.2], P), { tone: 'lo' })
@@ -500,15 +523,11 @@ export function buildLabels(P, options = {}) {
     // the pinch pair is pushed out of the mouth along its own lip
     pinch: axisStyle(P, [PINCH.x, FRONT - 4, PINCH.z], [PINCH.x, FRONT + 4, PINCH.z], 7),
     // the badge is pressed on square to the face it sits on
-    plate: axisStyle(P,
-      [PLATE.x + PLATE.w / 2, PLATE_PLAN.y + PLATE_PLAN.d / 2 + 4, PLATE.z + PLATE.h / 2],
-      [PLATE.x + PLATE.w / 2, PLATE_PLAN.y + PLATE_PLAN.d / 2 - 4, PLATE.z + PLATE.h / 2], 8),
+    plate: axisStyle(P, [PLATE.x + PLATE.w / 2, PLATE_PLAN.y + PLATE_PLAN.d / 2 + 4, PLATE.z + PLATE.h / 2], [PLATE.x + PLATE.w / 2, PLATE_PLAN.y + PLATE_PLAN.d / 2 - 4, PLATE.z + PLATE.h / 2], 8),
     // the latch swings about its boss, so the axis is the boss's centre line
     latch: axisStyle(P, [BOSS[0], BOSS[1] - 3, BOSS[2]], [BOSS[0], BOSS[1] + 3, BOSS[2]], 0),
     // the drawer slides home down its runners
-    bin: axisStyle(P,
-      [BIN_PLAN.x + BIN_PLAN.w / 2, BIN_PLAN.y + BIN_PLAN.d / 2 + 4, BIN.z + BIN.h / 2],
-      [BIN_PLAN.x + BIN_PLAN.w / 2, BIN_PLAN.y + BIN_PLAN.d / 2 - 4, BIN.z + BIN.h / 2], 11),
+    bin: axisStyle(P, [BIN_PLAN.x + BIN_PLAN.w / 2, BIN_PLAN.y + BIN_PLAN.d / 2 + 4, BIN.z + BIN.h / 2], [BIN_PLAN.x + BIN_PLAN.w / 2, BIN_PLAN.y + BIN_PLAN.d / 2 - 4, BIN.z + BIN.h / 2], 11),
   }
 
   // feet, far to near: they land first, and the body settles onto them
@@ -520,11 +539,7 @@ export function buildLabels(P, options = {}) {
   out.push(part('feet', 0, AX.feet, ...feet))
 
   // body, its lid seam, then the lid: one slab with a heavy bevel, so it domes
-  out.push(part('body', 1, AX.body,
-    k.solidSvg(k.slabOf(BODY, BZ, BODY_H, P, 8, 3), { tone: 'mid' }),
-    k.lineSvg(k.sideSeam(BODY, LID_Z, P, 8), { tone: 'faint' }),
-    k.solidSvg(k.slabOf(k.insetPlan(BODY, 5), LID_Z, LID_TOP - LID_Z, P, 8, 3.4), { tone: 'hi' }),
-  ))
+  out.push(part('body', 1, AX.body, k.solidSvg(k.slabOf(BODY, BZ, BODY_H, P, 8, 3), { tone: 'mid' }), k.lineSvg(k.sideSeam(BODY, LID_Z, P, 8), { tone: 'faint' }), k.solidSvg(k.slabOf(k.insetPlan(BODY, 5), LID_Z, LID_TOP - LID_Z, P, 8, 3.4), { tone: 'hi' })))
 
   // window frame: back and side bars first, so the roll sits inside them
   const bars = []
@@ -542,9 +557,7 @@ export function buildLabels(P, options = {}) {
   out.push(part('roll', 3, AX.roll, stock(P)))
 
   // the frame's front bar closes over the roll: it hides the underside
-  out.push(part('cradle', 4, AX.cradle,
-    k.solidSvg(k.slabOf({ x: TRAY.x, y: TRAY.y + TRAY.d - BAR, w: TRAY.w, d: BAR, r: 2.5 }, LID_TOP, TRAY_H, P, 4, 0.6), { tone: 'mid' }),
-  ))
+  out.push(part('cradle', 4, AX.cradle, k.solidSvg(k.slabOf({ x: TRAY.x, y: TRAY.y + TRAY.d - BAR, w: TRAY.w, d: BAR, r: 2.5 }, LID_TOP, TRAY_H, P, 4, 0.6), { tone: 'mid' })))
 
   // the blade bar: it seats on the panel's top edge before the panel arrives, so
   // the cutter is a part of the machine and not of the plate
@@ -584,8 +597,10 @@ export function buildLabels(P, options = {}) {
   face.push(k.solidSvg(k.slabOf({ x: CARRIAGE.x, y: FRONT - 2.4, w: CARRIAGE.w, d: 5, r: 1.6 }, CARRIAGE.z, CARRIAGE.h, P, 4, 0.9), { tone: 'hi' }))
   face.push(k.lineSvg(k.segment([CARRIAGE.x + 3, FRONT + 2.7, CARRIAGE.z + 2.7], [CARRIAGE.x + CARRIAGE.w - 3, FRONT + 2.7, CARRIAGE.z + 2.7], P), { tone: 'lo' }))
   const bar = k.pathOf([
-    k.iso([PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z], P), k.iso([PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z], P),
-    k.iso([PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h], P), k.iso([PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h], P),
+    k.iso([PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z], P),
+    k.iso([PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z], P),
+    k.iso([PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h], P),
+    k.iso([PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h], P),
   ], true)
   face.push(`<path class="home-cavity" d="${bar}"/>${k.lineSvg(bar, { tone: 'mid' })}`)
   face.push('</g>')
@@ -659,7 +674,8 @@ export function buildLabels(P, options = {}) {
       tickets.push(k.faceTextSvg(faceMatrix(F, [card.w * 0.06, 0, -size * 0.36], [1, 0, 0], [0, 0, -1], P), tag, { size, tone: 'hi', anchor: 'middle' }))
       tickets.push(k.lineSvg(paper, { tone: 'lo' }))
       // and the strip of tape that holds it up, over one corner
-      if (seat.tape) tickets.push(tapeOn(F, card, seat.corner, seat.tapeAngle, P))
+      if (seat.tape)
+        tickets.push(tapeOn(F, card, seat.corner, seat.tapeAngle, P))
       tickets.push('</g>')
     })
   // the wall is wrapped as one piece: on a phone it is scaled up to fill the
@@ -674,13 +690,7 @@ export function buildLabels(P, options = {}) {
   // so the wrapper groups and the tickets are spread into it, never passed as one
   // array — that would stringify the array with commas between every child.
   out.push(
-    part('tickets', 12, '',
-      '<g class="home-tag-wall">',
-      '<g class="home-tag-paper">',
-      ...tickets,
-      '</g>',
-      '</g>',
-    ),
+    part('tickets', 12, '', '<g class="home-tag-wall">', '<g class="home-tag-paper">', ...tickets, '</g>', '</g>'),
   )
 
   return out.join('')
@@ -697,19 +707,27 @@ export function labelsBounds() {
   const out = [
     ...k.boxCorners(BODY, TOP, LID_TOP),
     ...k.boxCorners(TRAY, LID_TOP, LID_TOP + TRAY_H),
-    [ROLL.x0 - 5, ROLL.y - ROLL.r, ROLL_Z], [ROLL.x1 + 5, ROLL.y, ROLL_Z + ROLL.r + 2],
-    [SLOT.x - 2, FRONT + 3, CUTTER], [SLOT.x + SLOT.w + 2, FRONT + 3, CUTTER + 2.4],
-    [RAIL.x, FRONT + 1.8, RAIL.z + RAIL.h], [RAIL.x + RAIL.w, FRONT - 1.9, RAIL.z - 3.4],
-    [PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z], [PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h],
-    [WHEEL.x - WHEEL.r - 2.4, FRONT + WHEEL.face, WHEEL.z - WHEEL.r - 2.4], [WHEEL.x + WHEEL.r + 2.4, FRONT, WHEEL.z + WHEEL.r + 2.4],
-    [MOUTH[0], FRONT + 1.5, SLOT.z - SLOT.h / 2], [SLOT.x + SLOT.w, FRONT, SLOT.z + SLOT.h / 2],
+    [ROLL.x0 - 5, ROLL.y - ROLL.r, ROLL_Z],
+    [ROLL.x1 + 5, ROLL.y, ROLL_Z + ROLL.r + 2],
+    [SLOT.x - 2, FRONT + 3, CUTTER],
+    [SLOT.x + SLOT.w + 2, FRONT + 3, CUTTER + 2.4],
+    [RAIL.x, FRONT + 1.8, RAIL.z + RAIL.h],
+    [RAIL.x + RAIL.w, FRONT - 1.9, RAIL.z - 3.4],
+    [PRINT_BAR.x, FRONT + 2.5, PRINT_BAR.z],
+    [PRINT_BAR.x + PRINT_BAR.w, FRONT + 2.5, PRINT_BAR.z + PRINT_BAR.h],
+    [WHEEL.x - WHEEL.r - 2.4, FRONT + WHEEL.face, WHEEL.z - WHEEL.r - 2.4],
+    [WHEEL.x + WHEEL.r + 2.4, FRONT, WHEEL.z + WHEEL.r + 2.4],
+    [MOUTH[0], FRONT + 1.5, SLOT.z - SLOT.h / 2],
+    [SLOT.x + SLOT.w, FRONT, SLOT.z + SLOT.h / 2],
   ]
   // the wall's box, with room for the jitter, the largest sheet and the tape
   // that hangs over its edge
   const half = GRID.box.w / 2 + 7
-  for (const x of [-half, half])
-    for (const y of [FLOAT_Y - 3, FLOAT_Y + 3])
+  for (const x of [-half, half]) {
+    for (const y of [FLOAT_Y - 3, FLOAT_Y + 3]) {
       for (const z of [TOP + GRID.base - 9, TOP + GRID.base + GRID.box.h + 9])
         out.push([x, y, z])
+    }
+  }
   return out
 }

@@ -49,7 +49,7 @@ const GATHERED = 'is-gathered'
 const GRAPH = 'home-tag-graph'
 /** ?perf=1 leaves the net's own timing marks for the probe */
 const PERF = /[?&]perf\b/.test(location.search)
-const mark = (name: string): void => {
+function mark(name: string): void {
   if (PERF)
     performance.mark(name)
 }

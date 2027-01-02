@@ -41,9 +41,10 @@ interface ScrambleOptions {
   rate: number
 }
 
-const prefersReducedMotion = (): boolean =>
-  document.documentElement.classList.contains('reduce-motion')
-  || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function prefersReducedMotion(): boolean {
+  return document.documentElement.classList.contains('reduce-motion')
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 /**
  * Break a line into one span per character, then roll noise in each until its
@@ -150,7 +151,7 @@ function scramble(el: HTMLElement, { begin, hold, beat, rate }: ScrambleOptions)
  * Once the last character is in, the caret stays a beat and goes out, and the
  * element gets its own text back.
  */
-function typeIn(el: HTMLElement, { start, beat }: { start: number; beat: number }): void {
+function typeIn(el: HTMLElement, { start, beat }: { start: number, beat: number }): void {
   const source = el.textContent ?? ''
   if (!source.trim())
     return

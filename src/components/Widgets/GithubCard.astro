@@ -17,8 +17,10 @@ const GITHUB_API_TIMEOUT = 10_000
 // 从 document.documentElement.lang 获取当前语言（Astro i18n 设置）
 function getCurrentLang(): 'en' | 'zh' | 'zh-tw' {
   const htmlLang = document.documentElement.lang
-  if (htmlLang.startsWith('zh-tw') || htmlLang === 'zh-TW') return 'zh-tw'
-  if (htmlLang.startsWith('zh')) return 'zh'
+  if (htmlLang.startsWith('zh-tw') || htmlLang === 'zh-TW')
+    return 'zh-tw'
+  if (htmlLang.startsWith('zh'))
+    return 'zh'
   return 'en'
 }
 

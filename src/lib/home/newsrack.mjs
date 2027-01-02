@@ -32,10 +32,10 @@ import { axisStyle, boxSvg, faceMatrix, facePath, frameOf } from './frame.mjs'
 const YAW = 16
 const F = frameOf({ yaw: YAW, origin: [-76.1, -39.5, TOP] })
 
-const W = 168, D = 34, H = 96
+const W = 168; const D = 34; const H = 96
 const POST = 7
 const RAIL = { v: 20, vd: 6, wh: 4 } // every tier's rail, in frame units
-const PLINTH = 6, LIP = { v0: 26, vd: 8, wh: 2.5 }
+const PLINTH = 6; const LIP = { v0: 26, vd: 8, wh: 2.5 }
 
 // The parts that stand off the frame rather than between the posts. The foot is
 // a levelling pad under the front of the base: it has to sit proud of the
@@ -90,8 +90,8 @@ const BAND = {
   clips: [0.11, 0.89],
 }
 
-const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-const fix = (n) => Math.round(n * 100) / 100
+const esc = text => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+const fix = n => Math.round(n * 100) / 100
 
 /** A point on a sheet: su across, sv down from the rail. */
 const sheetAt = (u0, w0, su, sv) => [u0 + su, V_TOP + sv * SIN, w0 - sv * COS]
@@ -168,8 +168,8 @@ function blockCapSvg(u, P) {
 
 /** The maker's plate, riveted to the plinth's face between the feet. */
 function badgeSvg(P) {
-  const u0 = W / 2 - 12, u1 = W / 2 + 12
-  const w0 = BADGE.w0, w1 = BADGE.w1
+  const u0 = W / 2 - 12; const u1 = W / 2 + 12
+  const w0 = BADGE.w0; const w1 = BADGE.w1
   const d = facePath(F, [[u0, D, w0], [u1, D, w0], [u1, D, w1], [u0, D, w1]], P)
   const out = [`<path class="iso-shade" data-shade="1" d="${d}"/>`, k.lineSvg(d, { tone: 'mid' })]
   // two engraved rules stand in for the type, which is far below a legible size
@@ -372,11 +372,11 @@ function metricsOf(w, h) {
       sv0: h * BAND.cover.sv0,
       sv1: h * BAND.cover.sv1,
     },
-    rules: BAND.rules.map((fraction) => fraction * h),
+    rules: BAND.rules.map(fraction => fraction * h),
     clip: {
       drop: h * BAND.clip.drop,
       wide: Math.min(BAND.clip.maxWide, Math.max(BAND.clip.minWide, w * BAND.clip.wide)),
-      at: BAND.clips.map((fraction) => fraction * w),
+      at: BAND.clips.map(fraction => fraction * w),
     },
   }
 }
@@ -659,10 +659,12 @@ export function buildNewsrack(P, options = {}) {
  */
 export function newsrackBounds() {
   const out = []
-  for (const u of [0, W])
-    for (const v of [0, D])
+  for (const u of [0, W]) {
+    for (const v of [0, D]) {
       for (const w of [0, H + 3])
         out.push(F.at(u, v, w))
+    }
+  }
   for (const u of [POST / 2, W - POST / 2]) {
     const [cx, cy, cz] = F.at(u, D / 2, H)
     out.push([cx - 4.4, cy - 4.4, cz], [cx + 4.4, cy + 4.4, cz])
@@ -677,14 +679,20 @@ export function newsrackBounds() {
   }
   // the end blocks with their wheels and the crank's grip, the reader's lens at
   // both ends of its run, and the stack of back issues on the deck
-  for (const u of [BLOCK.u, W - BLOCK.u])
-    for (const v of [BLOCK.v, BLOCK.v + BLOCK.vd + 3.6])
+  for (const u of [BLOCK.u, W - BLOCK.u]) {
+    for (const v of [BLOCK.v, BLOCK.v + BLOCK.vd + 3.6]) {
       for (const w of [BLOCK.w, BLOCK.w + BLOCK.wh + 2]) out.push(F.at(u, v, w))
-  for (const u of [TRAVEL.u0, TRAVEL.u1])
-    for (const du of [-LENS.r, LENS.r])
+    }
+  }
+  for (const u of [TRAVEL.u0, TRAVEL.u1]) {
+    for (const du of [-LENS.r, LENS.r]) {
       for (const dw of [-LENS.r, LENS.r]) out.push(F.at(u + du, LENS.v, LENS.w + dw))
-  for (const u of [ARCHIVE.u, ARCHIVE.u + ARCHIVE.w])
-    for (const v of [ARCHIVE.v, ARCHIVE.v + ARCHIVE.d])
+    }
+  }
+  for (const u of [ARCHIVE.u, ARCHIVE.u + ARCHIVE.w]) {
+    for (const v of [ARCHIVE.v, ARCHIVE.v + ARCHIVE.d]) {
       for (const w of [0, 8.6]) out.push(F.at(u, v, w))
+    }
+  }
   return out
 }
