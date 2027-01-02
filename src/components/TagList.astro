@@ -1,6 +1,7 @@
 ---
 import type { Language } from '@/i18n/config'
 import { getTagPath } from '@/i18n/path'
+import { getCanonicalTag } from '@/utils/content'
 
 interface Props {
   tags: string[]
@@ -12,15 +13,19 @@ const { tags, currentTag = '', lang } = Astro.props
 ---
 
 <div class="no-heti mb-10.5 flex flex-wrap gap-x-3 gap-y-3.2">
-  {tags.map(tag => (
-    <a
-      href={getTagPath(tag, lang)}
-      class:list={[
-        'tag-item',
-        currentTag === tag ? 'active' : '',
-      ]}
-    >
-      <span class="tag-text">{tag}</span>
-    </a>
-  ))}
+  {tags.map((tag) => {
+    const canonical = getCanonicalTag(tag)
+    return (
+      <a
+        href={getTagPath(canonical, lang)}
+        class:list={[
+          'tag-item',
+          currentTag === canonical ? 'active' : '',
+        ]}
+        aria-current={currentTag === canonical ? 'page' : undefined}
+      >
+        <span class="tag-text">{canonical}</span>
+      </a>
+    )
+  })}
 </div>

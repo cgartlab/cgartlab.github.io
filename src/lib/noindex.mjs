@@ -19,5 +19,9 @@ export const NOINDEX_PATH_FAMILIES = ['column', 'tags']
 export function isNoindexPath(pathname) {
   const prefix = LANG_PREFIXES.length > 0 ? `(?:${LANG_PREFIXES.join('|')}/)?` : ''
   const re = new RegExp(`^/${prefix}(?:${NOINDEX_PATH_FAMILIES.join('|')})/`)
-  return re.test(pathname)
+  if (re.test(pathname))
+    return true
+  // /en/shenmei/ 是空系列页（审美提升目前仅中文发布），不进 sitemap 也不被索引；
+  // 中文 /shenmei/ 保留可索引，因此不加入上面的 NOINDEX_PATH_FAMILIES 家族。
+  return /^\/en\/shenmei\/?$/.test(pathname)
 }
