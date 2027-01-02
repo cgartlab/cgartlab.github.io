@@ -80,6 +80,8 @@ const { post, supportedLangs } = Astro.props
 const currentLang = getLangFromLocale(Astro.currentLocale)
 const slug = post.data.abbrlink || post.id
 const description = getPostDescription(post, 'meta')
+// 审美提升系列文章：给一个回到系列页的入口（系列目前仅中文发布，英文站也指向中文系列页）
+const isShenmei = post.id.startsWith('shenmei/') || post.data.tags?.includes('审美提升')
 // Tool/product posts get an extra structured-data block (SoftwareApplication / Product)
 const schemaType: 'SoftwareApplication' | 'Product' | undefined
   = ['layerrenamer-1', 'layerrenamer', 'goto-github'].includes(slug)
@@ -123,6 +125,16 @@ const langFallback = otherLocale
         </span>
       </h1>
     </div>
+
+    <!-- Back to Aesthetic Upgrade Series -->
+    {isShenmei && (
+      <a
+        href="/shenmei/"
+        class="no-heti mb-6 inline-block text-3.5 c-secondary transition-colors ease-out hover:c-primary"
+      >
+        {currentLang === 'en' ? '← Back to Aesthetic Upgrade' : '← 返回审美提升系列'}
+      </a>
+    )}
 
     <!-- Date -->
     <div

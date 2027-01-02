@@ -17,14 +17,29 @@ const currentLang = getLangFromLocale(Astro.currentLocale)
 const t = ui[currentLang]
 const isEnglish = currentLang === 'en'
 const termCount = glossary.length
-const glossaryUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}glossary/`
+const glossaryUrl = `/${currentLang === defaultLocale ? '' : `${currentLang}/`}glossary/`
 // 审美提升系列：归资源页，不进文章列表。入口指向 /shenmei/ 缩略图墙。
 const shenmeiPosts = await getShenmeiPosts(currentLang)
 const seriesCount = shenmeiPosts.length
-const seriesUrl = `/${currentLang === defaultLocale ? '' : currentLang + '/'}shenmei/`
+// 审美提升目前仅中文发布；英文站无文章时入口指向中文系列页（避免落到空的 /en/shenmei/）
+const seriesUrl = isEnglish && seriesCount === 0
+  ? '/shenmei/'
+  : `/${currentLang === defaultLocale ? '' : `${currentLang}/`}shenmei/`
 // 板块标题行右侧的条目数（期数改成显示在这里，不再拼进描述文案）
 const seriesMeta = seriesCount > 0 ? `${seriesCount} ${isEnglish ? 'entries' : '期'}` : undefined
 const glossaryMeta = `${termCount} ${isEnglish ? 'terms' : '条'}`
+// 专题页（tools / design / ai-agents）原先没有任何站内入口；按信息架构放在资源页底部
+const pillarLinks = isEnglish
+  ? [
+      { href: '/en/tools/', title: 'Tools for Creators & Developers', desc: 'Hands-on tooling for creative and engineering workflows.' },
+      { href: '/en/design/', title: 'Design Philosophy & Digital Art', desc: 'Essays on design thinking, aesthetic judgment, and creative process.' },
+      { href: '/en/ai-agents/', title: 'AI Agents & Automation Tools', desc: 'Essays and guides on building a personal AI agent ecosystem.' },
+    ]
+  : [
+      { href: '/tools/', title: '创作者与开发者工具', desc: '面向创作与工程工作流的实用工具集。' },
+      { href: '/design/', title: '设计理念与数字艺术', desc: '关于设计思维、审美判断与创作过程的思考与实践。' },
+      { href: '/ai-agents/', title: 'AI 智能体与自动化工具', desc: '围绕个人 AI 智能体生态的实践文章。' },
+    ]
 ---
 
 <Layout
@@ -53,5 +68,58 @@ const glossaryMeta = `${termCount} ${isEnglish ? 'terms' : '条'}`
       glossaryLinkText={t.glossaryViewAll}
       glossaryMeta={glossaryMeta}
     />
+
+    <section class="pillar-links" aria-labelledby="pillar-links-title">
+      <h3 id="pillar-links-title" class="pillar-links-title">
+        {isEnglish ? 'Browse by topic' : '按主题浏览'}
+      </h3>
+      <ul class="pillar-links-list" role="list">
+        {pillarLinks.map(link => (
+          <li class="border-b border-secondary/10 pb-3 pt-5 last:border-b-0">
+            <a href={link.href} class="pillar-link-title">{link.title}</a>
+            <p class="mt-2 text-3.5 c-secondary leading-relaxed">{link.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 </Layout>
+
+<style>
+  .pillar-links {
+    margin-top: 2.5rem;
+    border-top: 1px solid color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 15%, transparent);
+    padding-top: 1.5rem;
+  }
+  .pillar-links-title {
+    margin: 0 0 0.25rem;
+    font-family: var(--un-preset-theme-font-family-serif);
+    font-size:var(--fs-1);
+    line-height:var(--lh-body);
+    font-weight:var(--fw-regular);
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
+  }
+  .pillar-links-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pillar-link-title {
+    font-family: var(--un-preset-theme-font-family-serif);
+    font-size:var(--fs-4);
+    line-height: 1.75rem;
+    font-weight:var(--fw-regular);
+    color: oklch(var(--un-preset-theme-colors-primary));
+    text-decoration: none;
+    transition: color 0.15s ease-out;
+  }
+  .pillar-link-title:hover {
+    color: color-mix(
+      in srgb,
+      oklch(var(--un-preset-theme-colors-highlight)) 80%,
+      transparent
+    );
+  }
+</style>
