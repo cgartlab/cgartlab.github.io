@@ -49,6 +49,13 @@ const cookieText = {
   'en': 'Cookie settings',
   'zh-tw': 'Cookie 設定',
 }[currentLang] || 'Cookie 设置'
+// 联系 / 合作：contact 页在 dist 中原本没有任何站内入链，页脚是它最稳定的入口
+const contactPath = currentLang === defaultLocale ? '/contact/' : `/${currentLang}/contact/`
+const contactText = {
+  'zh': '联系与合作',
+  'en': 'Contact',
+  'zh-tw': '聯絡與合作',
+}[currentLang] || '联系与合作'
 // 许可协议文本
 const licenseText = {
   'zh': '内容统一采用',
@@ -84,12 +91,13 @@ const licenseText = {
       type="button"
       class={`${footerLinkClass} cursor-pointer border-0 bg-transparent p-0 text-footer font-navbar`}
       data-consent-open
-    >{cookieText}</button>
+                   >{cookieText}</button>
   </p>
 
-  <!-- 第4行：版权 -->
+  <!-- 第4行：版权 + 联系/合作（页脚固定高度 h-30，放版权行不会像法律行那样折行溢出） -->
   <p class="m-0 text-footer font-navbar">
     © {year} <a class={footerLinkClass} href="https://cy92.org" target="_blank" rel="noopener noreferrer">{author}</a>
+    &nbsp; / &nbsp;<a class={footerLinkClass} href={contactPath}>{contactText}</a>
   </p>
 
   <!-- 第5行：许可 -->
@@ -114,8 +122,8 @@ const licenseText = {
     if (window.__consentOpenBound)
       return
     window.__consentOpenBound = true
-    document.addEventListener('click', function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('[data-consent-open]') : null
+    document.addEventListener('click', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-consent-open]') : null
       if (!el)
         return
       e.preventDefault()

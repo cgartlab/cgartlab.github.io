@@ -36,11 +36,11 @@ export const ui = {
       'Precise definition and understanding of concepts form the foundation of all meaningful learning and discussion. This glossary is built from that belief — it also reflects my own cognitive boundaries, areas of expertise, and interests. I hope you find it enjoyable and useful.',
     seriesTitle: 'Aesthetic Upgrade',
     seriesDesc:
-      'A daily visual feed: each entry pairs a set of hand-picked works with a short note on how I look at them. One new entry a day.',
+      'A visual feed, currently published in Chinese only: each entry pairs a set of hand-picked works with a short note on how I look at them.',
     seriesViewAll: 'Browse the series →',
     resourcesTitle: 'Resources & Recommendations',
     resourcesIntro:
-      'This is where I keep the things I actually use and would happily recommend: creative tools, learning resources, writers worth following, and two series still growing — the daily Aesthetic Upgrade and the glossary maintained alongside the articles.\n\nOnly one rule decides what gets in: I have used it or read it myself, and I keep coming back to it. The list stays short on purpose — what stops being useful gets removed, and new finds get added.\n\nIn time this page will stretch into design inspiration, colour and type, motion and 3D, AI workflows and self-hosting. Whether you design, write code, or just want something good to look at once a day, I hope you find a few things here. If you have a favourite worth sharing, tell me about it.',
+      'This is where I keep the things I actually use and would happily recommend: creative tools, learning resources, writers worth following, and two ongoing series — the glossary maintained in both English and Chinese, and Aesthetic Upgrade, which is currently published in Chinese only.\n\nOnly one rule decides what gets in: I have used it or read it myself, and I keep coming back to it. The list stays short on purpose — what stops being useful gets removed, and new finds get added.\n\nIn time this page will stretch into design inspiration, colour and type, motion and 3D, AI workflows and self-hosting. Whether you design, write code, or just want something good to look at now and then, I hope you find a few things here. If you have a favourite worth sharing, tell me about it.',
     githubCard: {
       failedToLoad: 'Failed to load data',
       noDescription: 'No description',
