@@ -307,9 +307,19 @@ export async function pushNewPosts(env) {
           )
           continue
         }
-        // 永久性错误（400/403/404）：跳过该条，推进 cursor，不阻塞后续文章。
+        // 频道权限 / 配置类错误：bot 被移出频道、无发言权限、chat 不存在或 token 失效。
+        // 必须中止本批并保留 cursor，修复后下一次 cron 会自动补发；
+        // 绝不能把 403 这类错误当单篇永久错误跳过，否则会静默丢掉之后所有文章（2027-01 实际事故）。
+        const isChannelConfigError = r.status === 401 || r.status === 403 || r.status === 404
+          || /chat not found|not a member|not enough rights|CHAT_WRITE_FORBIDDEN|bot was blocked|bot is blocked/i.test(errText)
+        if (isChannelConfigError) {
+          throw new Error(
+            `TG channel permission/config error (${r.status}): ${errText.slice(0, ERROR_TRUNCATE_LEN)}`,
+          )
+        }
+        // 单篇内容类 400（纯文本降级后仍失败）：跳过该条并推进 cursor，不阻塞后续文章。
         // 计入 skippedPermanent（不混入 pushed，避免日志/响应误导）。
-        if (r.status === 400 || r.status === 403 || r.status === 404) {
+        if (r.status === 400) {
           console.error(
             `[TG] Permanent error, skipping ${post.guid} (${r.status}): ${errText.slice(0, ERROR_TRUNCATE_LEN)}`,
           )
