@@ -113,9 +113,9 @@ export function chassisDefs(P) {
   const soft = (id, r) =>
     `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${r}"/></filter>`
   return `<defs><clipPath id="${WELL_ID}"><path d="${k.pathOf(ring, true)}"/></clipPath>`
-    + `<clipPath id="home-deck-clip"><path d="M-400 -200L1200 -200L1200 ${edge}L-400 ${edge}Z"/></clipPath>`
-    + soft('home-soft-9', 9) + soft('home-soft-5', 5) + soft('home-soft-4', 4) + soft('home-soft-3', 3)
-    + `</defs>`
+    + `<clipPath id="home-deck-clip"><path d="M-400 -200L1200 -200L1200 ${edge}L-400 ${edge}Z"/></clipPath>${
+      soft('home-soft-9', 9)}${soft('home-soft-5', 5)}${soft('home-soft-4', 4)}${soft('home-soft-3', 3)
+    }</defs>`
 }
 
 /** A cross-head screw sitting on the front face. */
@@ -167,8 +167,10 @@ function rocker(x, z, P, w = 9, h = 6) {
 /** A flat plate standing on the x–z plane at a given depth. */
 function facePlate(x0, x1, z0, z1, y, P, { fill = 'home-mech-mid', tone = 'faint' } = {}) {
   const d = k.pathOf([
-    k.iso([x0, y, z0], P), k.iso([x1, y, z0], P),
-    k.iso([x1, y, z1], P), k.iso([x0, y, z1], P),
+    k.iso([x0, y, z0], P),
+    k.iso([x1, y, z0], P),
+    k.iso([x1, y, z1], P),
+    k.iso([x0, y, z1], P),
   ], true)
   return `<path class="${fill}" d="${d}"/><path class="iso-line iso-edge" data-tone="${tone}" d="${d}"/>`
 }
@@ -181,12 +183,14 @@ function armBar([ax, az], [bx, bz], w, y, P) {
   const nx = (-dz / len) * (w / 2)
   const nz = (dx / len) * (w / 2)
   const d = k.pathOf([
-    k.iso([ax + nx, y, az + nz], P), k.iso([bx + nx, y, bz + nz], P),
-    k.iso([bx - nx, y, bz - nz], P), k.iso([ax - nx, y, az - nz], P),
+    k.iso([ax + nx, y, az + nz], P),
+    k.iso([bx + nx, y, bz + nz], P),
+    k.iso([bx - nx, y, bz - nz], P),
+    k.iso([ax - nx, y, az - nz], P),
   ], true)
   return `<path class="home-mech-edge" d="${d}" transform="translate(1.6 2.2)"/>`
-    + `<path class="home-mech-face" d="${d}"/>`
-    + k.lineSvg(d, { tone: 'mid' })
+    + `<path class="home-mech-face" d="${d}"/>${
+      k.lineSvg(d, { tone: 'mid' })}`
 }
 
 /** A joint pin, seen face-on. */
@@ -194,9 +198,9 @@ function pin(x, z, y, r, P) {
   const F = G.frameAlong([x, y, z], [0, 1, 0])
   const ring = G.circleOf(F, 0, r, P)
   return `<path class="home-mech-edge" d="${ring}" transform="translate(1.2 1.6)"/>`
-    + `<path class="home-mech-light" d="${ring}"/>`
-    + k.lineSvg(ring, { tone: 'lo' })
-    + k.lineSvg(G.circleOf(F, 0, r * 0.34, P), { tone: 'faint' })
+    + `<path class="home-mech-light" d="${ring}"/>${
+      k.lineSvg(ring, { tone: 'lo' })
+    }${k.lineSvg(G.circleOf(F, 0, r * 0.34, P), { tone: 'faint' })}`
 }
 
 /** The toothed outline of a cog: a square wave around the rim. */
@@ -229,15 +233,15 @@ function gear({ x, z, r, teeth, dir, y, thick }, P) {
   const hub = G.circleOf(F, thick, r * 0.26, P)
   return `<g class="home-gear" style="${axis};--turn:${turn}deg">`
     + `<path class="home-mech-edge" d="${face}" transform="translate(1.8 2.4)"/>`
-    + `<path class="home-mech-face" d="${face}"/>`
-    + k.lineSvg(face, { tone: 'mid' })
-    + `<path class="home-mech-light" d="${web}"/>`
-    + k.lineSvg(web, { tone: 'faint' })
-    + k.lineSvg(G.spokesOf(F, thick, r * 0.26, r * 0.58, 5, P), { tone: 'faint' })
-    + `<path class="home-mech-mid" d="${hub}"/>`
-    + k.lineSvg(hub, { tone: 'lo' })
-    + `<path class="home-mech-dark" d="${G.circleOf(F, thick, r * 0.12, P)}"/>`
-    + '</g>'
+    + `<path class="home-mech-face" d="${face}"/>${
+      k.lineSvg(face, { tone: 'mid' })
+    }<path class="home-mech-light" d="${web}"/>${
+      k.lineSvg(web, { tone: 'faint' })
+    }${k.lineSvg(G.spokesOf(F, thick, r * 0.26, r * 0.58, 5, P), { tone: 'faint' })
+    }<path class="home-mech-mid" d="${hub}"/>${
+      k.lineSvg(hub, { tone: 'lo' })
+    }<path class="home-mech-dark" d="${G.circleOf(F, thick, r * 0.12, P)}"/>`
+    + `</g>`
 }
 
 /** A vertical rod with thread crests and its collars. */
@@ -308,8 +312,7 @@ export function buildChassis(P, options = {}) {
   // cast shadow under the machine. It has no fitting axis of its own, so it
   // borrows the cabinet's vertical and pivots on its own centre: the patch
   // tightens in place as the weight comes off the lift.
-  out.push(part('shadow', 0, axisStyle(P, [0, 0, 20], [0, 0, 36], 34),
-    `<path class="iso-halo" d="${k.haloOf(CABINET, -18, TOP + 18, P)}"/>`))
+  out.push(part('shadow', 0, axisStyle(P, [0, 0, 20], [0, 0, 36], 34), `<path class="iso-halo" d="${k.haloOf(CABINET, -18, TOP + 18, P)}"/>`))
 
   // feet with metal collars and rubber pads, far to near: they land first.
   // The axis is the sole's normal, taken symmetrically about the floor line so
@@ -330,15 +333,14 @@ export function buildChassis(P, options = {}) {
   // -1 in the keyframe parks it further out along the same curve.
   const lead = [[-60, -84, 34], [-72, -108, 12], [-92, -124, -12], [-118, -110, -18]]
   const route = G.fillet(lead, 14, { P, tube: 3 })
-  const cable = tubePieces(route, 3, P, { maxLength: 34 }).map((piece) => tubeSvg(piece, { tone: 'lo' }))
-  out.push(part('cable', 2, axisStyle(P, lead[lead.length - 1], lead[0], 18), ...cable))
+  const cable = tubePieces(route, 3, P, { maxLength: 34 }).map(piece => tubeSvg(piece, { tone: 'lo' }))
+  out.push(part('cable', 2, axisStyle(P, lead.at(-1), lead[0], 18), ...cable))
 
   // body: one silhouette, a shallow chamfer at the bottom edge and a seam where
   // the lid would part. Stacking plinth + body + lid drew three outlines that
   // crossed at the corners, so it stays a single slab. It is lifted onto the
   // feet, so the axis is vertical and the pivot sits on the bottom face (z = 0).
-  out.push(part('body', 3, axisStyle(P, [0, 0, -12], [0, 0, 12], 40),
-    k.solidSvg(k.slabOf(BODY, 0, TOP, P, 12, 1.2), { tone: 'lo' })))
+  out.push(part('body', 3, axisStyle(P, [0, 0, -12], [0, 0, 12], 40), k.solidSvg(k.slabOf(BODY, 0, TOP, P, 12, 1.2), { tone: 'lo' })))
 
   // ---- the bay, all of it seen through the well opening -------------------
   const ring = k.ringOf(HATCH, 12).map(([x, y]) => k.iso([x, y, TOP], P))
@@ -359,8 +361,7 @@ export function buildChassis(P, options = {}) {
   // across the deck instead of staying in its hole. The riser inside carries the
   // axis — it climbs the bay along the same vertical the lead screw and the
   // guide rods run on, which is the only way it can leave its seat.
-  out.push(part('mechanism', 5, '',
-    `<g clip-path="url(#${WELL_ID})"><g class="home-mech-riser" style="${axisStyle(P, [0, 0, 44], [0, 0, MECH_TOP], 60)}">${mechanism(P)}</g></g>`))
+  out.push(part('mechanism', 5, '', `<g clip-path="url(#${WELL_ID})"><g class="home-mech-riser" style="${axisStyle(P, [0, 0, 44], [0, 0, MECH_TOP], 60)}">${mechanism(P)}</g></g>`))
 
   // the cover plates: two halves that part on the centre line. At rest they are
   // closed and the lift covers them completely, so they cost nothing.
@@ -387,19 +388,12 @@ export function buildChassis(P, options = {}) {
   // the lift platform: inside the cavity, clipped by the opening, so its near
   // edge is always cut off by the deck's front lip — at rest and mid-dip alike.
   // It runs up the shaft, so its axis is vertical through the platform's centre.
-  out.push(part('platform', 7, '',
-    `<g clip-path="url(#${WELL_ID})">`,
-    `<g class="home-lift" style="${axisStyle(P, [0, 0, LIFT_Z0], [0, 0, LIFT_Z1], 34)}">${k.solidSvg(k.slabOf(PLATFORM, LIFT_Z0, LIFT_H, P, 8, 0.6), { tone: 'hi' })}`
-    + `${k.lineSvg(k.planOutline(k.insetPlan(PLATFORM, 5), LIFT_Z1, P, 4), { tone: 'faint' })}</g>`,
-    '</g>',
-  ))
+  out.push(part('platform', 7, '', `<g clip-path="url(#${WELL_ID})">`, `<g class="home-lift" style="${axisStyle(P, [0, 0, LIFT_Z0], [0, 0, LIFT_Z1], 34)}">${k.solidSvg(k.slabOf(PLATFORM, LIFT_Z0, LIFT_H, P, 8, 0.6), { tone: 'hi' })}`
+  + `${k.lineSvg(k.planOutline(k.insetPlan(PLATFORM, 5), LIFT_Z1, P, 4), { tone: 'faint' })}</g>`, '</g>'))
 
   // the opening's own rim, repainted after the lift so the lip closes over it.
   // It follows the mouth, so it shares the mouth's axis and pivot.
-  out.push(part('rim', 8, axisStyle(P, [0, 0, TOP - 12], [0, 0, TOP + 12], 10),
-    k.lineSvg(k.pathOf(ring, true), { tone: 'lo' }),
-    k.lineSvg(k.planOutline(k.insetPlan(HATCH, 1.7), TOP - 1.9, P, 12), { tone: 'faint' }),
-  ))
+  out.push(part('rim', 8, axisStyle(P, [0, 0, TOP - 12], [0, 0, TOP + 12], 10), k.lineSvg(k.pathOf(ring, true), { tone: 'lo' }), k.lineSvg(k.planOutline(k.insetPlan(HATCH, 1.7), TOP - 1.9, P, 12), { tone: 'faint' })))
 
   // ---- deck detailing ----------------------------------------------------
   const deck = []
@@ -530,7 +524,7 @@ export function buildChannelLinks(P, options = {}) {
       [x1, FRONT + 1.4, plate.z + plate.h],
       [x0, FRONT + 1.4, plate.z + plate.h],
     ]
-    const d = k.pathOf(quad.map((p) => k.iso(p, P)), true)
+    const d = k.pathOf(quad.map(p => k.iso(p, P)), true)
     const label = labels[plate.index] ?? ''
     const href = hrefs[plate.index] ?? '#'
     const current = plate.index === active ? ' aria-current="page"' : ''

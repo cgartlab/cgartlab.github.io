@@ -51,7 +51,7 @@ const SAMPLE = [
   '而不是更快地做错。',
 ]
 
-const ISSUES = ['20', '19', '18', '17'].map((n) => ({
+const ISSUES = ['20', '19', '18', '17'].map(n => ({
   number: `No.${n}`,
   label: `No.${n}`,
   href: '#',
@@ -60,7 +60,7 @@ const ISSUES = ['20', '19', '18', '17'].map((n) => ({
 const TAGS = ['设计', '动效', 'Astro', 'AI', 'Obsidian', 'Three.js', '排版', '工具链']
 
 const closed = process.argv.includes('--closed')
-const activeArg = process.argv.find((a) => a.startsWith('--module='))
+const activeArg = process.argv.find(a => a.startsWith('--module='))
 const active = activeArg ? Number(activeArg.slice(9)) : 0
 
 const modules = LABELS.map((label, index) => {
@@ -134,9 +134,9 @@ main.home-stage .home-module:not(.is-shown) { display: none; }
 `
 
 const theme = process.argv.includes('--light') ? 'light' : 'dark'
-const boxArg = process.argv.find((a) => a.startsWith('--box='))
+const boxArg = process.argv.find(a => a.startsWith('--box='))
 const box = boxArg ? boxArg.slice(6).split(',').map(Number) : null
-const camArg = process.argv.find((a) => a.startsWith('--cam='))
+const camArg = process.argv.find(a => a.startsWith('--cam='))
 const cam = camArg ? camArg.slice(6).split(',').map(Number) : null
 const camStyle = cam ? ` style="--cam-y:${cam[0]};--cam-x:${cam[1]}"` : ''
 const fitted = box
@@ -154,9 +154,9 @@ const html = `<!doctype html>
 <body><main class="home-stage${closed ? ' closed' : ''}"${camStyle}>${fitted}</main></body>
 </html>`
 
-const outArg = process.argv.find((a) => a.startsWith('--out='))
+const outArg = process.argv.find(a => a.startsWith('--out='))
 const outFile = outArg ? outArg.slice(6) : `index-${theme}.html`
 mkdirSync(OUT, { recursive: true })
 writeFileSync(join(OUT, outFile), html)
 console.log(`wrote ${outFile}  module=${active}  platform z=${PLATFORM_Z}`)
-console.log(loaded.map((d) => `${d.file}: ${d.mod ? 'ok' : `MISSING (${d.error})`}`).join('\n'))
+console.log(loaded.map(d => `${d.file}: ${d.mod ? 'ok' : `MISSING (${d.error})`}`).join('\n'))

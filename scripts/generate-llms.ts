@@ -4,8 +4,8 @@
  * 使用：pnpm build（自动调用）
  */
 
-import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 

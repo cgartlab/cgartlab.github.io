@@ -15,7 +15,7 @@ const [, , url, wArg, hArg, out] = process.argv
 const width = Number(wArg ?? 1440)
 const height = Number(hArg ?? 900)
 const dark = process.argv.includes('--dark')
-const waitArg = process.argv.find((a) => a.startsWith('--wait='))
+const waitArg = process.argv.find(a => a.startsWith('--wait='))
 const wait = waitArg ? Number(waitArg.slice(7)) : 1600
 
 const profile = mkdtempSync(join(tmpdir(), 'home-shot-'))
@@ -29,13 +29,13 @@ const child = spawn(EDGE, [
   url,
 ], { stdio: 'ignore' })
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 async function target() {
   for (let i = 0; i < 80; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()
-      const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl)
+      const page = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl)
       if (page)
         return page
     }
