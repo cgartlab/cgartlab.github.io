@@ -29,7 +29,7 @@ const isHome = isHomePage(Astro.url.pathname) || isPostsListPage(Astro.url.pathn
         ]}
       >
         {/* post title */}
-        <h3 class="inline text-4.5 font-serif transition-colors hover:c-primary">
+        <h3 class="inline text-5 font-serif transition-colors hover:c-primary">
           <a
             class:list={[
               'cjk:tracking-wide',
@@ -55,7 +55,7 @@ const isHome = isHomePage(Astro.url.pathname) || isPostsListPage(Astro.url.pathn
         <div
           class:list={[
             'mt-2 text-3.5 font-time',
-            isHome ? 'lg:text-3.65' : '',
+            isHome ? 'lg:text-3.5' : '',
           ]}
           transition:name={`time-${slug}${lang ? `-${lang}` : ''}`}
           data-disable-theme-toggle-transition
@@ -73,7 +73,7 @@ const isHome = isHomePage(Astro.url.pathname) || isPostsListPage(Astro.url.pathn
             isHome ? 'block' : 'hidden lg:block',
           ]}
         >
-          <p class="text-3.5 c-secondary/60 leading-relaxed">
+            <p class="text-3.5 c-secondary/85 leading-relaxed">
             {getPostDescription(post, 'list')}
           </p>
         </div>

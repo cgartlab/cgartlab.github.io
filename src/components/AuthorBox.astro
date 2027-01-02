@@ -52,8 +52,8 @@ const aboutPath = lang === 'en' ? '/en/about/' : lang === 'zh-tw' ? '/zh-tw/abou
 }
 
 .author-content {
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size:var(--fs-2);
+  line-height:var(--lh-body);
   color: oklch(var(--un-preset-theme-colors-secondary));
 }
 
@@ -66,38 +66,38 @@ const aboutPath = lang === 'en' ? '/en/about/' : lang === 'zh-tw' ? '/zh-tw/abou
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.85rem;
+  font-size:var(--fs-2);
 }
 
 .author-more {
   color: oklch(var(--un-preset-theme-colors-primary));
-  font-weight: 600;
+  font-weight:var(--fw-semibold);
   text-decoration: none;
   border-bottom: 1px dashed oklch(var(--un-preset-theme-colors-primary));
 }
 
 .author-more:hover {
-  opacity: 0.8;
+  opacity:var(--op-strong);
 }
 
 .author-separator {
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 40%, transparent);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 80%, transparent);
 }
 
 .author-social-label {
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 60%, transparent);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
 }
 
 .author-social-link {
   color: oklch(var(--un-preset-theme-colors-primary));
   text-decoration: none;
-  font-weight: 500;
+  font-weight:var(--fw-medium);
   transition: opacity 0.2s;
   border-bottom: 1px solid transparent;
 }
 
 .author-social-link:hover {
-  opacity: 0.7;
+  opacity:var(--op-strong);
   border-bottom-color: oklch(var(--un-preset-theme-colors-primary));
 }
 </style>

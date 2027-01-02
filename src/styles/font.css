@@ -1394,38 +1394,19 @@
 /* OPPO Sans — open-source free font from OPPO */
 /* Loaded via jsDelivr CDN (npm package @zf-web-font/opposans) */
 /* License: Free for commercial use, custom OPPO license (not SIL OFL) */
+/* 只用 Regular + Bold 两档：浏览器原本会按 300/400/500/700/800 拉 3 个 4.8MB CJK 字重，
+   把中间字重映射到最近档，文章页字体传输从 ~14.6MB 降到 ~9.8MB，正文与标题字形不变。 */
 @font-face {
 	font-family: "OPPOSans";
 	src: url("https://cdn.jsdelivr.net/npm/@zf-web-font/opposans/OPPOSans-Regular.woff2")
 		format("woff2");
 	font-display: swap;
-	font-weight: 400;
-}
-@font-face {
-	font-family: "OPPOSans";
-	src: url("https://cdn.jsdelivr.net/npm/@zf-web-font/opposans/OPPOSans-Medium.woff2")
-		format("woff2");
-	font-display: swap;
-	font-weight: 500;
+	font-weight: 300 500;
 }
 @font-face {
 	font-family: "OPPOSans";
 	src: url("https://cdn.jsdelivr.net/npm/@zf-web-font/opposans/OPPOSans-Bold.woff2")
 		format("woff2");
 	font-display: swap;
-	font-weight: 700;
-}
-@font-face {
-	font-family: "OPPOSans";
-	src: url("https://cdn.jsdelivr.net/npm/@zf-web-font/opposans/OPPOSans-Light.woff2")
-		format("woff2");
-	font-display: swap;
-	font-weight: 300;
-}
-@font-face {
-	font-family: "OPPOSans";
-	src: url("https://cdn.jsdelivr.net/npm/@zf-web-font/opposans/OPPOSans-Heavy.woff2")
-		format("woff2");
-	font-display: swap;
-	font-weight: 800;
+	font-weight: 600 800;
 }
