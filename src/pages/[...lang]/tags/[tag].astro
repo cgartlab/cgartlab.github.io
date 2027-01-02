@@ -5,9 +5,9 @@ import TagList from '@/components/TagList.astro'
 import { allLocales } from '@/config'
 import tagMetaRaw from '@/config/tag-meta.json'
 import { getLangFromLocale, getLangRouteParam } from '@/i18n/lang'
-import { getLocalizedPath, getTagPath } from '@/i18n/path'
+import { getTagPath } from '@/i18n/path'
 import Layout from '@/layouts/Layout.astro'
-import { getAllTags, getEquivalentTag, getPostsByTag, getTagSupportedLangs } from '@/utils/content'
+import { getAllTags, getEquivalentTag, getPostsByTag } from '@/utils/content'
 
 interface TagMetaEntry {
   title: string
@@ -37,16 +37,19 @@ const { tag } = Astro.props
 const currentLang = getLangFromLocale(Astro.currentLocale)
 const posts = await getPostsByTag(tag, currentLang)
 const allTags = await getAllTags(currentLang)
-const supportedLangs = await getTagSupportedLangs(tag)
 
-// 同名标签在不同语言里可能叫不同名字（专栏 ↔ Journal）：切换语言时跳到目标语言里真实存在的标签页，
-// 不能只换语言前缀，否则 /en/tags/专栏/ 这类地址是 404
+// 同名标签在不同语言里可能叫不同名字（专栏 ↔ Journal）：只为确有等价标签的语言提供切换，
+// 否则隐藏切换入口，避免按钮/hreflang 指向不存在的标签页或标签总览页
 const langPaths: Partial<Record<Language, string>> = {}
-for (const lang of supportedLangs) {
+const supportedLangs: Language[] = [currentLang]
+for (const lang of allLocales) {
   if (lang === currentLang)
     continue
   const equivalent = await getEquivalentTag(tag, lang)
-  langPaths[lang] = equivalent ? getTagPath(equivalent, lang) : getLocalizedPath('tags', lang)
+  if (equivalent) {
+    langPaths[lang] = getTagPath(equivalent, lang)
+    supportedLangs.push(lang)
+  }
 }
 
 const customMeta = tagMeta[tag]?.[currentLang]

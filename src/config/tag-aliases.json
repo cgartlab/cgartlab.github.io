@@ -1,0 +1,204 @@
+{
+  "concepts": [
+    {
+      "id": "tech-sharing",
+      "names": {
+        "zh": { "canonical": "技术分享" },
+        "en": { "canonical": "Tech Sharing", "aliases": ["tech-sharing"] }
+      }
+    },
+    {
+      "id": "open-source",
+      "names": {
+        "zh": { "canonical": "开源" },
+        "en": { "canonical": "Open Source", "aliases": ["open-source"] }
+      }
+    },
+    {
+      "id": "design-tool",
+      "names": {
+        "zh": { "canonical": "设计工具" },
+        "en": { "canonical": "Design Tool", "aliases": ["design-tool"] }
+      }
+    },
+    {
+      "id": "art-appreciation",
+      "names": {
+        "en": { "canonical": "Art Appreciation", "aliases": ["Art-Appreciation"] }
+      }
+    },
+    {
+      "id": "digital-art",
+      "names": {
+        "zh": { "canonical": "数字艺术" },
+        "en": { "canonical": "Digital Art", "aliases": ["digital-art"] }
+      }
+    },
+    {
+      "id": "industrial-design",
+      "names": {
+        "en": { "canonical": "Industrial Design", "aliases": ["Industrial-Design"] }
+      }
+    },
+    {
+      "id": "3d-design",
+      "names": {
+        "en": { "canonical": "3D Design", "aliases": ["3D-Design"] }
+      }
+    },
+    {
+      "id": "knowledge-management",
+      "names": {
+        "zh": { "canonical": "知识管理" },
+        "en": { "canonical": "Knowledge Management", "aliases": ["knowledge-management"] }
+      }
+    },
+    {
+      "id": "works",
+      "names": {
+        "zh": { "canonical": "作品" },
+        "en": { "canonical": "Works" }
+      }
+    },
+    {
+      "id": "portfolio",
+      "names": {
+        "zh": { "canonical": "作品集" },
+        "en": { "canonical": "Portfolio" }
+      }
+    },
+    {
+      "id": "digital-painting",
+      "names": {
+        "zh": { "canonical": "数字绘画" },
+        "en": { "canonical": "Digital Painting" }
+      }
+    },
+    {
+      "id": "column",
+      "names": {
+        "zh": { "canonical": "专栏" },
+        "en": { "canonical": "Journal" }
+      }
+    },
+    {
+      "id": "essay",
+      "names": {
+        "zh": { "canonical": "随笔" },
+        "en": { "canonical": "Essay" }
+      }
+    },
+    {
+      "id": "reading-notes",
+      "names": {
+        "zh": { "canonical": "读书笔记" },
+        "en": { "canonical": "Reading-Notes" }
+      }
+    },
+    {
+      "id": "aesthetic-upgrade",
+      "names": {
+        "zh": { "canonical": "审美提升" },
+        "en": { "canonical": "Aesthetic Upgrade" }
+      }
+    },
+    {
+      "id": "second-brain",
+      "names": {
+        "zh": { "canonical": "第二大脑" },
+        "en": { "canonical": "second-brain" }
+      }
+    },
+    {
+      "id": "motion-design",
+      "names": {
+        "zh": { "canonical": "动效" },
+        "en": { "canonical": "Motion Design" }
+      }
+    },
+    {
+      "id": "data-visualization",
+      "names": {
+        "zh": { "canonical": "数据可视化" },
+        "en": { "canonical": "Data Visualization" }
+      }
+    },
+    {
+      "id": "design-system",
+      "names": {
+        "zh": { "canonical": "设计系统" },
+        "en": { "canonical": "Design System" }
+      }
+    },
+    {
+      "id": "network-tool",
+      "names": {
+        "zh": { "canonical": "网络工具" },
+        "en": { "canonical": "Network Tool" }
+      }
+    },
+    {
+      "id": "dev-tool",
+      "names": {
+        "zh": { "canonical": "开发工具" },
+        "en": { "canonical": "Dev Tool" }
+      }
+    },
+    {
+      "id": "system-utility",
+      "names": {
+        "zh": { "canonical": "系统工具" },
+        "en": { "canonical": "System Utility" }
+      }
+    },
+    {
+      "id": "frontend",
+      "names": {
+        "zh": { "canonical": "前端" },
+        "en": { "canonical": "Frontend" }
+      }
+    },
+    {
+      "id": "script",
+      "names": {
+        "zh": { "canonical": "脚本工具" },
+        "en": { "canonical": "Script" }
+      }
+    },
+    {
+      "id": "code-review",
+      "names": {
+        "zh": { "canonical": "代码审查" },
+        "en": { "canonical": "Code Review" }
+      }
+    },
+    {
+      "id": "agent-team",
+      "names": {
+        "zh": { "canonical": "agent-团队" },
+        "en": { "canonical": "agent-team" }
+      }
+    },
+    {
+      "id": "blog-development",
+      "names": {
+        "zh": { "canonical": "博客开发" },
+        "en": { "canonical": "Blog Development" }
+      }
+    },
+    {
+      "id": "design",
+      "names": {
+        "zh": { "canonical": "设计" },
+        "en": { "canonical": "Design" }
+      }
+    },
+    {
+      "id": "data-privacy",
+      "names": {
+        "zh": { "canonical": "隐私" },
+        "en": { "canonical": "Data Privacy" }
+      }
+    }
+  ]
+}
