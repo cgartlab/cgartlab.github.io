@@ -44,6 +44,7 @@ const t = {
     submitting: '发送中...',
     success: '已收到，我会尽快回复。',
     error: '发送失败，请直接邮件 hello@cgartlab.com',
+    invalid: '请检查表单：请填写所有必填项，并确认邮箱格式正确。',
     required: '必填',
     accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY || '',
   },
@@ -85,8 +86,9 @@ const t = {
     descriptionPlaceholder: 'Briefly describe your project: background, goals, direction... The more detail, the better.',
     submit: 'Send Inquiry',
     submitting: 'Sending...',
-    success: '已收到，我会尽快回复。',
-    error: '发送失败，请直接邮件 hello@cgartlab.com',
+    success: 'Received. I will get back to you soon.',
+    error: 'Failed to send. Please email hello@cgartlab.com directly.',
+    invalid: 'Please check the form: fill in all required fields and enter a valid email address.',
     required: 'Required',
     accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY || '',
   },
@@ -130,6 +132,7 @@ const t = {
     submitting: '發送中...',
     success: '已收到，我會盡快回覆。',
     error: '發送失敗，請直接郵件 hello@cgartlab.com',
+    invalid: '請檢查表單：請填寫所有必填項，並確認郵箱格式正確。',
     required: '必填',
     accessKey: import.meta.env.PUBLIC_WEB3FORMS_KEY || '',
   },
@@ -140,7 +143,7 @@ const d = t[lang as keyof typeof t] || t.zh
 
 <div class="inquiry-section" id="inquiry-form">
   <div class="inquiry-header">
-    <h2 class="inquiry-title">{d.title}</h2>
+  <h3 class="inquiry-title">{d.title}</h3>
     <p class="inquiry-note">{d.titleNote}</p>
   </div>
 
@@ -260,6 +263,9 @@ const d = t[lang as keyof typeof t] || t.zh
     <div id="form-error" class="form-message form-message-error" hidden>
       {d.error}
     </div>
+    <div id="form-invalid" class="form-message form-message-error" role="alert" hidden>
+      {d.invalid}
+    </div>
   </form>
 </div>
 
@@ -277,14 +283,14 @@ const d = t[lang as keyof typeof t] || t.zh
 }
 
 .inquiry-title {
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size:var(--fs-3);
+  font-weight:var(--fw-semibold);
   color: oklch(var(--un-preset-theme-colors-primary));
   margin: 0;
 }
 
 .inquiry-note {
-  font-size: 0.8rem;
+  font-size:var(--fs-1);
   color: oklch(var(--un-preset-theme-colors-secondary) / 0.6);
   margin: 0.25rem 0 0 0;
 }
@@ -314,8 +320,8 @@ const d = t[lang as keyof typeof t] || t.zh
 }
 
 .form-label {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size:var(--fs-1);
+  font-weight:var(--fw-semibold);
   color: oklch(var(--un-preset-theme-colors-primary));
 }
 
@@ -329,7 +335,7 @@ const d = t[lang as keyof typeof t] || t.zh
 .form-textarea {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+  font-size:var(--fs-2);
   color: oklch(var(--un-preset-theme-colors-primary));
   background-color: oklch(var(--un-preset-theme-colors-background));
   border: 1px solid oklch(var(--un-preset-theme-colors-highlight) / 0.5);
@@ -376,7 +382,7 @@ const d = t[lang as keyof typeof t] || t.zh
 .form-textarea {
   resize: vertical;
   min-height: 100px;
-  line-height: 1.6;
+  line-height:var(--lh-body);
 }
 
 .form-footer {
@@ -388,8 +394,8 @@ const d = t[lang as keyof typeof t] || t.zh
   align-items: center;
   justify-content: center;
   padding: 0.5rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size:var(--fs-2);
+  font-weight:var(--fw-semibold);
   color: oklch(var(--un-preset-theme-colors-primary));
   background-color: transparent;
   border: 1px solid oklch(var(--un-preset-theme-colors-highlight) / 0.5);
@@ -414,12 +420,12 @@ const d = t[lang as keyof typeof t] || t.zh
 }
 
 .form-submit:disabled {
-  opacity: 0.6;
+  opacity:var(--op-muted);
   cursor: not-allowed;
 }
 
 .form-message {
-  font-size: 0.8rem;
+  font-size:var(--fs-1);
   padding: 0.5rem 0.75rem;
   border-radius: 0.375rem;
   margin-top: 0.5rem;
@@ -446,23 +452,41 @@ async function handleFormSubmit(e: SubmitEvent) {
   const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null
   const successMsg = document.getElementById('form-success')
   const errorMsg = document.getElementById('form-error')
+  const invalidMsg = document.getElementById('form-invalid')
 
-  // 验证必填字段；错误边框改为红色（非 highlight 色）
-  const required = form.querySelectorAll('[required]')
+  // 完整校验：required 非空 + email 格式等原生约束（novalidate 只是关掉浏览器气泡）
+  const required = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[required]'))
   let valid = true
-  required.forEach((field) => {
-    const el = field as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    if (!el.value.trim()) {
-      el.style.borderColor = 'oklch(var(--un-preset-theme-colors-caution))'
+  let firstInvalid: HTMLElement | null = null
+
+  for (const el of required) {
+    const fieldValid = el.checkValidity() && el.value.trim() !== ''
+    if (!fieldValid) {
       valid = false
+      el.style.borderColor = 'oklch(var(--un-preset-theme-colors-caution))'
+      el.setAttribute('aria-invalid', 'true')
+      if (!firstInvalid)
+        firstInvalid = el
     }
     else {
       el.style.borderColor = ''
+      el.removeAttribute('aria-invalid')
     }
-  })
+  }
 
-  if (!valid)
+  // 校验未通过：显示表单级错误（aria-live 节点负责播报），不提交
+  if (!valid) {
+    if (invalidMsg)
+      invalidMsg.hidden = false
+    if (successMsg)
+      successMsg.hidden = true
+    if (errorMsg)
+      errorMsg.hidden = true
+    firstInvalid?.focus()
     return
+  }
+  if (invalidMsg)
+    invalidMsg.hidden = true
 
   if (submitBtn) {
     submitBtn.disabled = true
@@ -531,6 +555,29 @@ function setupInquiryForm() {
     // 移除可能残留的旧监听器后重新绑定，防止重复触发
     form.removeEventListener('submit', handleFormSubmit)
     form.addEventListener('submit', handleFormSubmit)
+    form.removeEventListener('input', handleFormFieldEdit)
+    form.removeEventListener('change', handleFormFieldEdit)
+    form.addEventListener('input', handleFormFieldEdit)
+    form.addEventListener('change', handleFormFieldEdit)
+  }
+}
+
+// 用户修正字段后及时清掉该字段的报错态，全部修正后收起表单级错误
+function handleFormFieldEdit(e: Event) {
+  const el = e.target
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement))
+    return
+  if (el.getAttribute('aria-invalid') !== 'true')
+    return
+  if (el.checkValidity() && el.value.trim() !== '') {
+    el.style.borderColor = ''
+    el.removeAttribute('aria-invalid')
+  }
+  const form = el.form
+  if (form && !form.querySelector('[aria-invalid="true"]')) {
+    const invalidMsg = document.getElementById('form-invalid')
+    if (invalidMsg)
+      invalidMsg.hidden = true
   }
 }
 

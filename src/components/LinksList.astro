@@ -73,7 +73,7 @@ for (const [category, links] of Object.entries(categories)) {
 <div class="links-container">
   {(pageTitle || pageIntro) && (
     <header class="links-head">
-      {pageTitle && <h1 class="links-heading">{pageTitle}</h1>}
+      {pageTitle && <h2 class="links-heading">{pageTitle}</h2>}
       {pageIntro && (
         <div class="links-intro">
           {/* 导语按空行分段；不能用 white-space: pre-line —— astro-compress 会把
@@ -134,9 +134,9 @@ for (const [category, links] of Object.entries(categories)) {
 
 .links-heading {
   font-family: 'STIX', 'EarlySummer', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', serif;
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size:var(--fs-5);
+  font-weight:var(--fw-bold);
+  line-height:var(--lh-tight);
   margin: 0 0 0.75rem;
   color: oklch(var(--un-preset-theme-colors-primary));
 }
@@ -144,9 +144,9 @@ for (const [category, links] of Object.entries(categories)) {
 .links-intro {
   margin: 0;
   max-width: 40rem;
-  font-size: 0.875rem;
-  line-height: 1.85;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 70%, transparent);
+  font-size:var(--fs-2);
+  line-height:var(--lh-relaxed);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
 }
 
 .links-intro p {
@@ -174,9 +174,9 @@ for (const [category, links] of Object.entries(categories)) {
   margin: 0;
   padding: 0.75rem 0;
   font-family: 'STIX', 'EarlySummer', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size:var(--fs-4);
+  font-weight:var(--fw-bold);
+  line-height:var(--lh-tight);
   color: oklch(var(--un-preset-theme-colors-primary));
   background: transparent;
   cursor: pointer;
@@ -194,8 +194,8 @@ for (const [category, links] of Object.entries(categories)) {
 
 .links-num {
   flex: none;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size:var(--fs-1);
+  font-weight:var(--fw-semibold);
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 55%, transparent);
@@ -214,8 +214,8 @@ for (const [category, links] of Object.entries(categories)) {
 
 .links-meta {
   flex: none;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size:var(--fs-1);
+  font-weight:var(--fw-medium);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 50%, transparent);
@@ -263,16 +263,16 @@ for (const [category, links] of Object.entries(categories)) {
 }
 
 .glossary-desc {
-  font-size: 0.9rem;
-  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 70%, transparent);
+  font-size:var(--fs-2);
+  color: color-mix(in srgb, oklch(var(--un-preset-theme-colors-secondary)) 85%, transparent);
   margin: 0 0 1rem;
-  line-height: 1.5;
+  line-height:var(--lh-body);
 }
 
 .glossary-link {
   display: inline-block;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size:var(--fs-2);
+  font-weight:var(--fw-semibold);
   color: oklch(var(--un-preset-theme-colors-primary));
   text-decoration: none;
   padding: 0.5rem 1rem;
@@ -299,27 +299,27 @@ for (const [category, links] of Object.entries(categories)) {
 
 @media (max-width: 640px) {
   .links-heading {
-    font-size: 1.5rem;
+    font-size:var(--fs-5);
   }
 
   .links-intro {
-    font-size: 0.8125rem;
-    line-height: 1.8;
+    font-size:var(--fs-1);
+    line-height:var(--lh-relaxed);
   }
 
   .links-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
   }
 
   .links-category-title {
     gap: 0.5rem;
-    font-size: 1.25rem;
+    font-size:var(--fs-4);
     padding: 0.625rem 0;
   }
 
   .links-num {
-    font-size: 0.75rem;
+    font-size:var(--fs-1);
   }
 
   .glossary-content {

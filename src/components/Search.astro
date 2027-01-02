@@ -87,6 +87,12 @@ const currentUI = ui[currentLang as keyof typeof ui] ?? {}
     const els = getElements()
     if (!els.overlay)
       return
+    // 已打开时再次触发（重复 Ctrl+K / 点击图标）不能重记 scrollY：
+    // 此时 body 已 fixed，window.scrollY 会读到 0，关闭后阅读位置被重置到顶部。
+    if (els.overlay.classList.contains('active')) {
+      document.getElementById('search-input')?.focus()
+      return
+    }
     lastFocused = document.activeElement
     els.overlay.classList.add('active')
     els.overlay.removeAttribute('inert')
@@ -401,7 +407,9 @@ const currentUI = ui[currentLang as keyof typeof ui] ?? {}
         if (focusables.length < 2)
           return
         const first = focusables[0]
-        const last = focusables[focusables.length - 1]
+        const last = focusables.at(-1)
+        if (!first || !last)
+          return
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault()
           last.focus()

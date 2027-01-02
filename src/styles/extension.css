@@ -70,18 +70,18 @@
 .gc-repo-title {
 	display: flex;
 	align-items: center;
-	line-height: 1.5;
+	line-height:var(--lh-body);
 }
 @media (min-width: 1024px) {
 	.gc-repo-title {
-		font-size: 1.125rem;
+		font-size:var(--fs-4);
 		line-height: 1.75rem;
 	}
 }
 .gc-slash {
 	margin-left: 0.25rem;
 	margin-right: 0.25rem;
-	opacity: 0.4;
+	opacity:var(--op-dim);
 }
 @media (min-width: 1024px) {
 	.gc-slash {
@@ -105,14 +105,14 @@
 	margin-bottom: 0.875rem;
 	margin-top: 0.6125rem;
 	text-align: start;
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.25rem;
 }
 @media (min-width: 1024px) {
 	.gc-repo-description.gc-repo-description {
 		margin-bottom: 1rem;
 		margin-top: 0.7rem;
-		font-size: 1rem;
+		font-size:var(--fs-3);
 		line-height: 1.5rem;
 	}
 }
@@ -122,13 +122,13 @@
 	display: flex;
 	align-items: center;
 	gap: 0.4375rem;
-	font-size: 0.75rem;
+	font-size:var(--fs-1);
 	line-height: 1rem;
 }
 @media (min-width: 1024px) {
 	.gc-info-bar {
 		gap: 0.5rem;
-		font-size: 0.875rem;
+		font-size:var(--fs-2);
 		line-height: 1.25rem;
 	}
 }
@@ -161,7 +161,7 @@
 	margin-bottom: 1rem;
 	display: flex;
 	align-items: center;
-	font-weight: 600;
+	font-weight:var(--fw-semibold);
 }
 .admonition-title::before {
 	margin-right: 0.5rem;
@@ -357,8 +357,8 @@ details[open] summary::before {
 	display: block;
 	min-width: 3.5rem;
 	text-align: center;
-	font-size: 0.8125rem;
-	line-height: 1;
+	font-size:var(--fs-1);
+	line-height:var(--lh-none);
 	font-variant-numeric: tabular-nums;
 	color: oklch(var(--un-preset-theme-colors-secondary));
 	-webkit-user-select: none;
@@ -447,9 +447,9 @@ lite-youtube > .lty-playbtn {
 	border-radius: 10px;
 	background: oklch(80% 0.16 138);
 	color: oklch(0% 0 0);
-	font-weight: 700;
-	font-size: 1.02rem;
-	line-height: 1.4;
+	font-weight:var(--fw-bold);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body);
 	text-decoration: none;
 	border: 1px solid color-mix(in srgb, oklch(80% 0.16 138) 70%, oklch(0% 0 0));
 	box-shadow: 0 2px 10px color-mix(in srgb, oklch(63% 0.14 138) 32%, transparent);
@@ -483,9 +483,9 @@ lite-youtube > .lty-playbtn {
 	border-radius: 10px;
 	background: transparent;
 	color: oklch(var(--un-preset-theme-colors-highlight));
-	font-weight: 700;
-	font-size: 1.02rem;
-	line-height: 1.4;
+	font-weight:var(--fw-bold);
+	font-size:var(--fs-3);
+	line-height:var(--lh-body);
 	text-decoration: none;
 	border: 1px solid oklch(var(--un-preset-theme-colors-highlight));
 	transition: transform 0.15s ease, background 0.15s ease;
@@ -600,7 +600,7 @@ html.dark pre.mermaid {
 /* TOC */
 #toc-mobile-text {
 	margin-left: 1rem;
-	font-weight: 600;
+	font-weight:var(--fw-semibold);
 }
 @media (min-width: 1536px) {
 	#toc-mobile-text {
@@ -610,6 +610,10 @@ html.dark pre.mermaid {
 /* 感应带默认不参与布局；只在 1024–1535 区间显形（见下方抽屉规则） */
 #toc-hover-zone {
 	display: none;
+}
+#toc-hover-zone:focus-visible {
+	outline: 2px solid oklch(var(--un-preset-theme-colors-highlight));
+	outline-offset: -4px;
 }
 /* 遮罩同样默认隐藏 */
 #toc-backdrop {
@@ -710,7 +714,7 @@ html.dark pre.mermaid {
 	}
 	#toc-mobile-text {
 		margin-left: 0;
-		font-size: 0.9375rem;
+		font-size:var(--fs-2);
 	}
 	#toc-accordion-content {
 		display: block !important;
@@ -722,6 +726,14 @@ html.dark pre.mermaid {
 	html.toc-open body {
 		overflow: hidden;
 	}
+}
+
+/* Cookie 横幅（z-index 9000）可见时先隐藏 FAB，避免首访用户处理 Cookie 时
+   FAB 被整条横幅盖住；横幅关闭后规则失效，FAB 立即可点 */
+body:has(.consent-banner.visible) #toc-fab {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
 }
 
 /* ═══ TOC 悬停抽屉（桌面 ≥1024px）═══
@@ -889,12 +901,12 @@ html.dark pre.mermaid {
 /* TOC 当前高亮由 JS IntersectionObserver 动态添加 .toc-active 类 */
 a.toc-active {
 	color: oklch(var(--un-preset-theme-colors-primary));
-	font-weight: 500;
+	font-weight:var(--fw-medium);
 }
 @media (min-width: 1536px) {
 	a.toc-active {
 		color: oklch(var(--un-preset-theme-colors-primary));
-		font-weight: 500;
+		font-weight:var(--fw-medium);
 	}
 }
 .toc-links-h2,
@@ -902,9 +914,9 @@ a.toc-active {
 .toc-links-h4 {
 	display: inline-block;
 	width: 100%;
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.25rem;
-	font-weight: 400;
+	font-weight:var(--fw-regular);
 	text-decoration: none;
 	transition:
 		color 0.15s ease-out,
@@ -919,7 +931,7 @@ a.toc-active {
 	.toc-links-h2,
 	.toc-links-h3,
 	.toc-links-h4 {
-		font-size: 0.8rem;
+		font-size:var(--fs-1);
 		line-height: 1.2rem;
 		color: color-mix(
 			in srgb,
@@ -934,7 +946,7 @@ a.toc-active {
 	.toc-links-h3:hover,
 	.toc-links-h4:hover {
 		color: oklch(var(--un-preset-theme-colors-primary));
-		font-weight: 500;
+		font-weight:var(--fw-medium);
 	}
 }
 
@@ -951,6 +963,21 @@ a.toc-active {
 	#toc-accordion-content {
 		scrollbar-width: none;
 		-ms-overflow-style: none;
+	}
+	/* 短视口（如 1536×600）下容器被 top/bottom 限制高度，但 overflow 可见时
+	   链接仍会溢出到视口外够不到。改为纵向 flex：标题栏固定，目录区在容器内滚动。 */
+	#toc-container {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	#toc-container > div:first-child {
+		flex-shrink: 0;
+	}
+	#toc-accordion-content {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
 	}
 }
 #toc-accordion-content::-webkit-scrollbar {

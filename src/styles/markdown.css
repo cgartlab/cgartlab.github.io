@@ -22,11 +22,11 @@
 }
 .heti {
 	overflow-wrap: break-word;
-	line-height: 1.5;
+	line-height:var(--lh-body);
 	hyphens: auto;
 	/* 正文字号：14px（原 17px）。标题按同一比例等比缩小，见下方 Headings */
-	font-size: 0.875rem;
-	line-height: 1.75;
+	font-size:var(--fs-2);
+	line-height:var(--lh-relaxed);
 }
 .heti:is(:lang(zh), :lang(ja), :lang(ko)) {
 	letter-spacing: 0.025em;
@@ -43,7 +43,7 @@
 	margin-top: 0;
 	font-size: 1.75rem;
 	line-height: 1.15;
-	font-weight: 700;
+	font-weight:var(--fw-bold);
 	/* 中文标题只在空格处换行（「审美提升 025/999」保持一行，副题另起一行）；超长单词才兜底断开 */
 	word-break: keep-all;
 	overflow-wrap: anywhere;
@@ -63,7 +63,14 @@
 .heti :where(h1, h2, h3, h4, h5, h6) {
 	font-family: var(--un-preset-theme-font-family-serif);
 	scroll-margin-top: 5rem;
-	font-weight: 600;
+	font-weight:var(--fw-semibold);
+}
+/* ≥1024px 时 Header 固定在 top 80px、高 85px（底边 165px），5rem(80px) 不够，
+   需 11rem(176px) 才能让锚点标题落在 Header 下方并留 8px 余量 */
+@media (min-width: 1024px) {
+	.heti :where(h1, h2, h3, h4, h5, h6) {
+		scroll-margin-top: 11rem;
+	}
 }
 .heti :where(h1) {
 	font-size: 1.625rem;
@@ -80,20 +87,20 @@
 	margin-bottom: 0.75rem;
 }
 .heti :where(h3) {
-	font-size: 1.25rem;
+	font-size:var(--fs-4);
 	line-height: 1.35;
 	margin-top: 1.75rem;
 	margin-bottom: 0.625rem;
 }
 .heti :where(h4) {
-	font-size: 1rem;
+	font-size:var(--fs-3);
 	line-height: 1.4;
 	margin-top: 1.5rem;
 	margin-bottom: 0.5rem;
 }
 .heti :where(h5) {
 	/* 与正文同字号，靠字重与上方留白区分（15px 与 h4 的 16px 差 1px，视觉上分不出来） */
-	font-size: 0.875rem;
+	font-size:var(--fs-2);
 	line-height: 1.4;
 	margin-top: 1.25rem;
 	margin-bottom: 0.5rem;
@@ -166,7 +173,7 @@
 
 /* Links */
 .heti :where(a:not(.no-heti):not(.no-heti *)) {
-	font-weight: 600;
+	font-weight:var(--fw-semibold);
 	letter-spacing: 0em;
 	text-decoration-line: underline;
 	text-underline-offset: 0.1em;
@@ -486,7 +493,7 @@ html.dark .heti :where(u) {
 	display: inline-block;
 	padding: 0.3em 0.4em;
 	font-size: 0.85em;
-	font-weight: 700;
+	font-weight:var(--fw-bold);
 	line-height: 1;
 	letter-spacing: 0em;
 	border: 1px solid;
@@ -530,7 +537,7 @@ html.dark .heti :where(u) {
 }
 .heti :where(hr)::before {
 	white-space: pre;
-	font-size: 1.5rem;
+	font-size:var(--fs-5);
 	line-height: 2rem;
 	color: color-mix(
 		in srgb,
@@ -543,7 +550,7 @@ html.dark .heti :where(u) {
 
 /* Bold */
 .heti :where(b, strong) {
-	font-weight: 600;
+	font-weight:var(--fw-semibold);
 	color: oklch(var(--un-preset-theme-colors-highlight));
 }
 
