@@ -25,6 +25,7 @@ const TG_TIMEOUT = 5_000
 const MAX_TG_ATTEMPTS = 3 // 429 限流时的最大重试次数
 const EXCERPT_MAX_LEN = 180 // 摘要截断长度
 const CATCH_UP_CAP = 10 // baseline 丢失时最多补推条数
+const MAX_PUSH_PER_RUN = 1 // 每次运行最多推送条数：积压补发按 15 分钟一篇节流，避免刷屏
 const THROTTLE_MS = 300 // 频道消息限速余量
 const ERROR_TRUNCATE_LEN = 200 // 错误详情截断长度
 const RETRY_BACKOFF_MS = 500 // KV 重试退避基数
@@ -266,6 +267,9 @@ export async function pushNewPosts(env) {
       }
       toPush = newPosts.slice(-CATCH_UP_CAP)
     }
+
+    // 补发节流：每次 cron 最多推一篇，积压文章按 15 分钟节奏陆续送达，不会一次刷十几条。
+    toPush = toPush.slice(0, MAX_PUSH_PER_RUN)
 
     let pushed = 0
     let skippedPermanent = 0
